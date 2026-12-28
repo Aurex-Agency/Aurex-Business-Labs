@@ -1,0 +1,207 @@
+.l-form-section.buyer {
+  padding-block: clamp(30px, 5vw, 80px);
+  background: var(--cream);
+}
+.buyer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.35fr);
+  gap: clamp(30px, 5vw, 80px);
+  align-items: start;
+  max-width: 1210px;
+}
+.buyer-note {
+  position: sticky;
+  top: 32px;
+  background: #131517;
+  color: var(--cream);
+  border-radius: 6px;
+  padding: clamp(24px, 3vw, 48px);
+  overflow: hidden;
+}
+.buyer-note .au-tab {
+  position: absolute;
+  top: 0;
+  right: 9%;
+  width: 32px;
+  height: 86px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 86%);
+  background: #264eff;
+}
+.buyer-note .au-label {
+  color: #aec3ff;
+}
+.buyer-note h1,
+.buyer-note h1 em {
+  font: var(--book-font);
+  font-size: clamp(38px, 4vw, 60px);
+  letter-spacing: -0.046em;
+  color: var(--cream);
+}
+.buyer-note h1 {
+  margin: 32px 0 26px;
+}
+.buyer-note h1 em {
+  display: block;
+  font-style: italic;
+}
+.buyer-note p:not(.au-label) {
+  font-size: 16px;
+  color: #e2e0db;
+  line-height: 1.65;
+  margin-top: 16px;
+}
+.buyer-person {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 13px;
+  color: #d4d2cf;
+  margin-bottom: 22px;
+}
+.buyer-person strong {
+  color: white;
+  font-size: 16px;
+}
+.buyer-person img {
+  object-fit: cover;
+  object-position: 50% 32%;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+}
+.buyer-after {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid #ffffff38;
+}
+.buyer-after p:not(.au-label) {
+  margin-top: 6px;
+}
+.buyer .l-form-card {
+  padding: clamp(20px, 3.2vw, 50px);
+  background: #fff;
+  border: 1px solid var(--rule);
+  box-shadow: 0 10px 28px #261b0b06;
+}
+.buyer .l-form-card legend {
+  font: var(--book-font);
+  font-size: clamp(26px, 2.5vw, 35px);
+  letter-spacing: -0.03em;
+  gap: 14px;
+}
+.buyer .l-form-card legend span {
+  font: 600 13px var(--font-body);
+  letter-spacing: 0.03em;
+  color: var(--blue);
+  background: #eef2ff;
+  padding: 10px;
+  border-radius: 50%;
+}
+.buyer .l-form-card fieldset:first-child {
+  border: none;
+  padding-top: 0;
+}
+.buyer .l-field label {
+  font-size: 14px;
+}
+.buyer .l-field :is(input, textarea) {
+  font-size: 16px;
+  min-width: 0;
+}
+.buyer .l-field textarea {
+  min-height: 100px;
+}
+.buyer .buyer-hint {
+  clear: both;
+  font-size: 15px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+.buyer-copy {
+  justify-self: start;
+  grid-column: 1/-1;
+  min-height: 44px;
+  margin-top: -14px;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.buyer-permit {
+  padding: 16px;
+  background: #f1f4ff;
+  border-radius: 5px;
+}
+.buyer .buyer-permit .au-consent {
+  align-items: flex-start;
+  line-height: 1.6;
+}
+.buyer .l-form-legal,
+.buyer .au-draft .l-small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.buyer .l-form-submit .l-button {
+  width: 100%;
+  min-height: 56px;
+}
+.buyer .l-form-success {
+  color: var(--coal);
+}
+.buyer :focus-visible {
+  outline-color: var(--blue);
+}
+@media (max-height: 780px) {
+  .buyer-note {
+    position: relative;
+    top: auto;
+  }
+}
+@media (max-width: 940px) {
+  .buyer-layout {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 680px;
+    gap: 22px;
+  }
+  .buyer-note {
+    position: relative;
+    top: auto;
+  }
+  .buyer-after {
+    display: none;
+  }
+  .buyer-note h1 {
+    margin: 14px 0 18px;
+  }
+  .buyer-note h1 em {
+    display: inline;
+  }
+  .buyer-note .au-tab {
+    height: 48px;
+    width: 21px;
+  }
+  .buyer-note p:not(.au-label) {
+    font-size: 15px;
+    margin-top: 8px;
+  }
+  .buyer-person {
+    margin-bottom: 12px;
+  }
+  .buyer-person img {
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (max-width: 600px) {
+  .buyer .au-wrap {
+    width: 92%;
+  }
+  .buyer .l-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .buyer-note h1 {
+    font-size: clamp(30px, 8.7vw, 42px);
+  }
+}

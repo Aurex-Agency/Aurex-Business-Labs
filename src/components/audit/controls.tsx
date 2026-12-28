@@ -1,20 +1,15 @@
 "use client";
+import { Checkout } from "./checkout";
 import { useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Menu, Play, X } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { audit, checkupLabel, engine } from "@/content/audit";
 
 export function AuditLink({ checkout = false }: { checkout?: boolean }) {
   return checkout ? (
-    <a
-      className="au-btn"
-      href={audit.checkout}
-      rel="noreferrer"
-      onClick={() => track("begin_checkout", { provider: "whop" })}
-    >
-      Get my {checkupLabel} <ArrowUpRight size={18} />
-    </a>
+    <Checkout />
   ) : (
     <Link
       href={audit.path}
@@ -37,11 +32,19 @@ function Links({ mobile = false }: { mobile?: boolean }) {
   );
 }
 export function Navigation() {
+  const intake = usePathname() === audit.path + "/intake";
+  const action = intake ? (
+    <Link className="au-btn" href="/contact">
+      Contact Kalob <ArrowRight size={18} />
+    </Link>
+  ) : (
+    <AuditLink />
+  );
   const modal = useRef<HTMLDialogElement>(null);
   return (
     <>
       <Links />
-      <AuditLink />
+      {action}
       <button
         className="au-menu"
         aria-label="Menu"
@@ -66,7 +69,7 @@ export function Navigation() {
           <X />
         </button>
         <Links mobile />
-        <AuditLink />
+        {action}
       </dialog>
     </>
   );

@@ -70,7 +70,8 @@ export default function Page() {
               <p>
                 You can read every guide, use every tool and download every
                 resource without giving us any personal information. We receive
-                information only when you send one of our forms.
+                information when you submit a form or purchase a Checkup through
+                Whop.
               </p>
               <h3>Contact form</h3>
               <List
@@ -212,7 +213,7 @@ export default function Page() {
               items={[
                 "To respond to your message or audit request and arrange next steps",
                 "To prepare and deliver the Checkup you request",
-                "To send appointment reminders by text message, only if you opted in",
+                "To send appointment reminders or a Business Checkup confirmation text, only if you opted in",
                 "To understand which content and campaigns lead to inquiries, so we can improve them",
                 "To protect the website and our forms from spam, abuse and security threats",
                 "To keep business records and meet legal, tax and accounting obligations",
@@ -271,6 +272,14 @@ export default function Page() {
                 apply, contact us or buy anything. If you check the SMS box on
                 one of our applications, we may text the number you provided
                 about your audit or call, such as scheduling and reminders.
+              </p>
+              <p>
+                For an optional Business Checkup confirmation text, we send Whop
+                the mobile number, time, consent wording and a fingerprint of
+                your checkout email to match permission to the purchase. After
+                payment we send those texting details and your order information
+                to GoHighLevel for delivery. The business numbers on the intake
+                form are separate and do not opt you into reminders.
               </p>
               <List
                 items={[

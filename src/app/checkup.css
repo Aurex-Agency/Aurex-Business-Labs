@@ -747,3 +747,92 @@
     margin-bottom: 34px;
   }
 }
+.buyer-checkout {
+  max-width: 100%;
+  position: relative;
+  min-width: 0;
+  color-scheme: light;
+}
+.buyer-opt {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.buyer-opt input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--blue);
+}
+.buyer-checkout .buyer-sms {
+  display: grid;
+  gap: 12px;
+  max-width: 340px;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 6px 0 16px;
+  padding: 18px;
+  background: white;
+  color: var(--coal);
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+}
+.buyer-sms a {
+  text-decoration: underline;
+  color: var(--blue);
+}
+.buyer-sms label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+.buyer-sms label input {
+  font-size: 16px;
+  padding: 10px;
+  min-height: 46px;
+  border: 1px solid #777;
+  border-radius: 4px;
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+}
+.buyer-sms .buyer-proceed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blue);
+  color: white;
+  gap: 8px;
+  border-radius: 4px;
+  min-height: 46px;
+}
+.buyer-sms .buyer-proceed svg {
+  color: white;
+}
+.buyer-sms [role="alert"] {
+  color: #981810;
+}
+.cover .buyer-sms :focus-visible {
+  outline-color: var(--blue);
+}
+.cover .au-actions:has(.buyer-checkout) {
+  align-items: flex-start;
+}
+.cover .au-actions > .au-text {
+  margin-top: 6px;
+}
+@media (max-width: 600px) {
+  .cover .au-actions > .au-text {
+    margin: 0;
+  }
+  .buyer-checkout .au-btn {
+    white-space: normal;
+  }
+  .buyer-opt {
+    font-size: 12px;
+  }
+}

@@ -218,6 +218,12 @@ export const contactSchema = leadSchema.extend({
 export const testConsent =
   "I’m authorized to give Aurex Business Labs written permission to make unrecorded test calls and send test texts to the business numbers above. I grant that permission for this Checkup only.";
 export const intakeSchema = contactSchema.extend({
+  checkupFocus: optionalText(600),
+  challenge: clean(
+    10,
+    3000,
+    "Include your testing hours, time zone and any restrictions.",
+  ),
   serviceArea: clean(1, 160, "Tell me where you work."),
   primaryService: auditSchema.shape.primaryService,
   phone: leadSchema.shape.phone.refine(

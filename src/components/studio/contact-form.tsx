@@ -1,8 +1,9 @@
 "use client";
+import { IntakeFields } from "@/components/audit/intake-fields";
 import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { contactSchema, intakeSchema, testConsent } from "@/lib/lead-schema";
+import { contactSchema, intakeSchema } from "@/lib/lead-schema";
 import { captureAttribution } from "@/lib/attribution";
 import { confirmedConversion, track } from "@/lib/analytics";
 const draftKey = "aurex-audit-draft";
@@ -81,7 +82,9 @@ export function ContactForm({ intake = false }: { intake?: boolean }) {
       );
       setErrors(errs);
       setMessage(
-        "A few details need another look. Your message is still here.",
+        intake
+          ? "Please check the highlighted answers. Your details are still here."
+          : "A few details need another look. Your message is still here.",
       );
       const field = form.elements.namedItem(Object.keys(errs)[0]);
       if (field instanceof HTMLElement) field.focus();
@@ -89,7 +92,9 @@ export function ContactForm({ intake = false }: { intake?: boolean }) {
     }
     setErrors({});
     setBusy(true);
-    setMessage("Sending your message…");
+    setMessage(
+      intake ? "Sending your Checkup details…" : "Sending your message…",
+    );
     try {
       const response = await fetch("/api/leads", {
         method: "POST",
@@ -144,9 +149,16 @@ export function ContactForm({ intake = false }: { intake?: boolean }) {
       </div>
       {sent ? (
         <div className="l-form-success">
-          <Link className="l-text-link" href="/work">
-            Explore the work <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
+          {intake ? (
+            <p>
+              Thanks for taking the time. You can close this page now. I’ll
+              reach out personally before testing.
+            </p>
+          ) : (
+            <Link className="l-text-link" href="/work">
+              Explore the work <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          )}
         </div>
       ) : (
         <form
@@ -154,6 +166,16 @@ export function ContactForm({ intake = false }: { intake?: boolean }) {
           data-name={intake ? "Business Checkup intake" : "Contact form"}
           noValidate
           onSubmit={submit}
+          onInput={(e) => {
+            const target = e.target;
+            if (
+              target instanceof HTMLInputElement ||
+              target instanceof HTMLTextAreaElement
+            ) {
+              const key = target.name;
+              if (errors[key]) setErrors((prev) => ({ ...prev, [key]: "" }));
+            }
+          }}
           onFocus={() => {
             if (!start.current) {
               start.current = Date.now();
@@ -161,102 +183,67 @@ export function ContactForm({ intake = false }: { intake?: boolean }) {
             }
           }}
         >
-          <div className="l-form-grid">
-            {[
-              ["firstName", "First name", "given-name"],
-              ["lastName", "Last name", "family-name"],
-              ["email", intake ? "Whop email" : "Email", "email"],
-              ["businessName", "Business name", "organization"],
-              ["website", "Website (optional)", "url"],
-              [
-                "phone",
-                intake ? "Business number to call" : "Phone (optional)",
-                "tel",
-              ],
-              ...(intake
-                ? [
-                    [
-                      "textNumber",
-                      "Business number to text (can be the same)",
-                      "off",
-                    ],
-                    ["serviceArea", "Service area", "off"],
-                    ["primaryService", "Priority service", "off"],
-                  ]
-                : []),
-            ].map(([name, label, autoComplete]) => (
-              <div className="l-field" key={name}>
-                <label htmlFor={name}>{label}</label>
-                <input
-                  id={name}
-                  name={name}
-                  autoComplete={autoComplete}
-                  type={
-                    name === "email"
-                      ? "email"
-                      : name === "phone" || name === "textNumber"
-                        ? "tel"
-                        : "text"
+          {intake ? (
+            <IntakeFields errors={errors} />
+          ) : (
+            <div className="l-form-grid">
+              {[
+                ["firstName", "First name", "given-name"],
+                ["lastName", "Last name", "family-name"],
+                ["email", "Email", "email"],
+                ["businessName", "Business name", "organization"],
+                ["website", "Website (optional)", "url"],
+                ["phone", "Phone (optional)", "tel"],
+              ].map(([name, label, autoComplete]) => (
+                <div className="l-field" key={name}>
+                  <label htmlFor={name}>{label}</label>
+                  <input
+                    id={name}
+                    name={name}
+                    autoComplete={autoComplete}
+                    type={
+                      name === "email"
+                        ? "email"
+                        : name === "phone" || name === "textNumber"
+                          ? "tel"
+                          : "text"
+                    }
+                    required={name !== "website" && name !== "phone"}
+                    maxLength={name === "website" ? 500 : 254}
+                    aria-invalid={!!errors[name]}
+                    aria-describedby={
+                      errors[name] ? `${name}-error` : undefined
+                    }
+                  />
+                  {errors[name] && (
+                    <p className="l-field-error" id={`${name}-error`}>
+                      {errors[name]}
+                    </p>
+                  )}
+                </div>
+              ))}
+              <div className="l-field is-wide">
+                <label htmlFor="challenge">What are you thinking about?</label>
+                <textarea
+                  name="challenge"
+                  id="challenge"
+                  rows={4}
+                  required
+                  maxLength={3000}
+                  placeholder="Lead response, open estimates, repeat business, or another question…"
+                  aria-invalid={!!errors.challenge}
+                  aria-describedby={
+                    errors.challenge ? "challenge-error" : undefined
                   }
-                  required={name !== "website" && (intake || name !== "phone")}
-                  maxLength={name === "website" ? 500 : 254}
-                  aria-invalid={!!errors[name]}
-                  aria-describedby={errors[name] ? `${name}-error` : undefined}
                 />
-                {errors[name] && (
-                  <p className="l-field-error" id={`${name}-error`}>
-                    {errors[name]}
+                {errors.challenge && (
+                  <p id="challenge-error" className="l-field-error">
+                    {errors.challenge}
                   </p>
                 )}
               </div>
-            ))}
-            <div className="l-field is-wide">
-              {intake && (
-                <>
-                  <label className="au-consent">
-                    <input
-                      type="checkbox"
-                      required
-                      name="authorization"
-                      value="yes"
-                      aria-invalid={!!errors.authorization}
-                      aria-describedby={
-                        errors.authorization ? "authorization-error" : undefined
-                      }
-                    />
-                    {testConsent}
-                  </label>
-                  {errors.authorization && (
-                    <p id="authorization-error" className="l-field-error">
-                      {errors.authorization}
-                    </p>
-                  )}
-                </>
-              )}
-              <label htmlFor="challenge">
-                {intake
-                  ? "When should I test? Include hours and any restrictions."
-                  : "What are you thinking about?"}
-              </label>
-              <textarea
-                name="challenge"
-                id="challenge"
-                rows={4}
-                required
-                maxLength={3000}
-                placeholder="Lead response, open estimates, repeat business, or another question…"
-                aria-invalid={!!errors.challenge}
-                aria-describedby={
-                  errors.challenge ? "challenge-error" : undefined
-                }
-              />
-              {errors.challenge && (
-                <p id="challenge-error" className="l-field-error">
-                  {errors.challenge}
-                </p>
-              )}
             </div>
-          </div>
+          )}
           <div className="l-honeypot" aria-hidden="true">
             <label htmlFor="companyWebsite">Leave this empty</label>
             <input
@@ -267,13 +254,24 @@ export function ContactForm({ intake = false }: { intake?: boolean }) {
             />
           </div>
           <p className="l-small l-form-legal">
-            We’ll use these details to respond to your message. Please don’t
-            include passwords or sensitive customer information.{" "}
+            {intake
+              ? "I’ll use these details to verify your purchase and run your Checkup. Leave out customer or patient information and passwords."
+              : "We’ll use these details to respond to your message. Please don’t include passwords or sensitive customer information."}{" "}
             <Link className="l-inline" href="/privacy">
               Privacy policy
             </Link>
             .
           </p>
+          <div className="l-form-submit">
+            <button type="submit" disabled={busy} className="l-button">
+              {busy
+                ? "Sending…"
+                : intake
+                  ? "Send Checkup details"
+                  : "Send your message"}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </button>
+          </div>
           {intake && (
             <div className="au-draft">
               <p className="l-small">
@@ -298,16 +296,6 @@ export function ContactForm({ intake = false }: { intake?: boolean }) {
               <p className="l-small" aria-live="polite" ref={draftStatus} />
             </div>
           )}
-          <div className="l-form-submit">
-            <button type="submit" disabled={busy} className="l-button">
-              {busy
-                ? "Sending…"
-                : intake
-                  ? "Send Checkup details"
-                  : "Send your message"}
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </button>
-          </div>
         </form>
       )}
     </div>

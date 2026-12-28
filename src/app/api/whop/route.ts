@@ -1,4 +1,10 @@
 import { unwrapWebhook } from "@whop/sdk/helpers";
+import { createHash } from "node:crypto";
+import {
+  mobile,
+  confirmationConsent,
+  confirmationTerms,
+} from "@/lib/checkup-text";
 import { z } from "zod";
 import { audit } from "@/content/audit";
 
@@ -15,6 +21,7 @@ const payment = z.object({
   status: z.literal("paid"),
   substatus: z.literal("succeeded"),
   customer_email: z.email(),
+  metadata: z.unknown().optional(),
   subtotal: price,
   total: price,
   line_items: z.tuple([
@@ -25,6 +32,38 @@ const payment = z.object({
     }),
   ]),
 });
+function checkupText(order: z.infer<typeof payment>) {
+  const opt = z
+    .object({
+      checkup_sms: z.literal("v1"),
+      checkup_mobile: z.string(),
+      checkup_opted_at: z.iso.datetime(),
+      checkup_buyer: z.string(),
+      checkup_consent: z.literal(confirmationConsent),
+      checkup_terms: z.literal(confirmationTerms),
+      checkup_source: z.literal("aurexbusinesslab.com"),
+    })
+    .safeParse(order.metadata);
+  if (!opt.success) return null;
+  const m = opt.data,
+    age = Date.now() - Date.parse(m.checkup_opted_at),
+    phone = mobile(m.checkup_mobile);
+  if (
+    !phone ||
+    age < 0 ||
+    age > 86400000 ||
+    m.checkup_buyer !==
+      createHash("sha256")
+        .update(order.customer_email.trim().toLowerCase())
+        .digest("hex")
+  )
+    return null;
+  return {
+    smsPhone: phone,
+    smsOptedAt: m.checkup_opted_at,
+    smsPermission: m.checkup_consent + " " + m.checkup_terms,
+  };
+}
 // Coalesce retries in this worker. The workflow must also deduplicate on receipt.
 const deliveries = new Map<
   string,
@@ -32,6 +71,7 @@ const deliveries = new Map<
 >();
 async function deliver(url: string, order: z.infer<typeof payment>) {
   try {
+    const sms = checkupText(order);
     const result = await fetch(url, {
       method: "POST",
       headers: {
@@ -39,7 +79,8 @@ async function deliver(url: string, order: z.infer<typeof payment>) {
         "Idempotency-Key": order.id,
       },
       body: JSON.stringify({
-        event: "audit_paid",
+        event: sms ? "audit_paid_sms" : "audit_paid",
+        ...sms,
         sourcePage: audit.path,
         receipt: order.id,
         email: order.customer_email,

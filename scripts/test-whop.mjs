@@ -20,9 +20,15 @@ async function load(path, imports = {}) {
   return exports;
 }
 const content = await load("src/content/audit.ts");
-const { POST } = await load("src/app/api/whop/route.ts", {
+const imports = {
+  "@/lib/checkup-text": await load("src/lib/checkup-text.ts"),
   "@/content/audit": content,
-});
+};
+const { POST } = await load("src/app/api/whop/route.ts", imports);
+const { POST: checkout } = await load(
+  "src/app/api/checkup-checkout/route.ts",
+  imports,
+);
 const key = "ws_fixture",
   account = "biz_fixture",
   subtotal = { amount: "299.00", currency: "usd" };
@@ -115,3 +121,64 @@ assert.equal(calls, 2);
 console.log(
   "Whop signature, payment filtering, failed delivery, retry and deduplication passed.",
 );
+process.env.WHOP_CHECKOUT_KEY = "fixture-only";
+const hosted = "https://whop.com/checkout/ch_fixture/";
+let metadata;
+globalThis.fetch = async (url, options) => {
+  assert.equal(url, "https://api.whop.com/api/v1/checkout_configurations");
+  const session = JSON.parse(options.body);
+  assert.equal(session.variant_id, content.audit.planId);
+  assert.equal(
+    session.redirect_url,
+    "https://aurexbusinesslab.com/business-checkup/intake",
+  );
+  metadata = session.metadata;
+  return Response.json({ account_id: account, purchase_url: hosted });
+};
+function optIn(change = {}) {
+  return checkout(
+    new Request("https://example.com/api/checkup-checkout", {
+      method: "POST",
+      headers: {
+        Origin: "https://example.com",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        phone: "(662) 555-0100",
+        email: data.customer_email,
+        consent: true,
+        ...change,
+      }),
+    }),
+  );
+}
+assert.equal((await optIn({ consent: false })).status, 400);
+assert.equal((await optIn({ phone: "911" })).status, 400);
+assert.equal((await optIn({ variant_id: "plan_bad" })).status, 400);
+assert.equal(metadata, undefined);
+assert.deepEqual(await (await optIn()).json(), { url: hosted });
+let delivered;
+globalThis.fetch = async (url, options) => {
+  delivered = JSON.parse(options.body);
+  return new Response(null, { status: 200 });
+};
+let sequence = 0;
+for (const [info, expected] of [
+  [metadata, true],
+  [undefined, false],
+  [{ ...metadata, checkup_consent: "" }, false],
+  [{ ...metadata, checkup_buyer: "another" }, false],
+  [{ ...metadata, checkup_opted_at: "2020-01-01T00:00:00.000Z" }, false],
+]) {
+  const id = "pay_sample" + ++sequence;
+  assert.equal(
+    await send({
+      data: { ...data, id, metadata: info, customer_phone: "+16625550111" },
+    }),
+    204,
+  );
+  assert.equal(delivered.receipt, id);
+  assert.equal(delivered.event, expected ? "audit_paid_sms" : "audit_paid");
+  assert.equal(delivered.smsPhone, expected ? "+16625550100" : undefined);
+}
+console.log("Opt-in checkout and consent isolation passed.");

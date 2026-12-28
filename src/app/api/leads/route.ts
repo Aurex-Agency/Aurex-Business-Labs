@@ -125,6 +125,10 @@ export async function POST(request: NextRequest) {
       "Please take a moment to review your answers, then try again. If this page has been open a day, refresh it.",
       400,
     );
+  // Keep the complete brief visible to workflows mapped to the original notes field.
+  if (lead.sourcePage === "/business-checkup/intake" && lead.checkupFocus) {
+    lead.challenge += "\nCheckup focus: " + lead.checkupFocus;
+  }
   const receipt = crypto.randomUUID();
   const funnel: Partial<ReturnType<typeof funnelDetails>> =
     lead.sourcePage === "/call" ? funnelDetails(lead, receipt) : {};

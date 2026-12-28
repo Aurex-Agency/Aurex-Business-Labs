@@ -273,6 +273,7 @@ try {
   const intake = {
     ...contact,
     sourcePage: "/business-checkup/intake",
+    checkupFocus: "Follow-up on quotes",
     phone: "6625550110",
     serviceArea: "Tupelo",
     primaryService: "Repair",
@@ -289,6 +290,7 @@ try {
   );
   assert.equal((await POST(request(intake))).status, 200);
   assert.equal(JSON.parse(forwarded.body).textNumber, "6625550112");
+  assert.match(JSON.parse(forwarded.body).challenge, /Follow-up on quotes/);
   assert.match(
     JSON.parse(forwarded.body).permissionText,
     /unrecorded test calls/,

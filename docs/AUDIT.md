@@ -4,9 +4,9 @@ Kalob Adair handles client conversations. Any service business can buy the $299 
 
 ## Fulfillment
 
-Whop sends the seller payment emails and push alerts for purchases and renewals. Check these under Settings > Notifications > Payments in the Aurex Business Labs dashboard. The product and pricing option are both named Business Checkup. Use the payment record in Whop to verify each order, even if an alert is delayed. These notifications run independently of the optional GoHighLevel task workflow below.
+Whop sends the seller payment emails and push alerts for purchases and renewals. Check these under Settings > Notifications > Payments in the Aurex Business Labs dashboard. The product and pricing option are both named Business Checkup. Use the payment record in Whop to verify each order, even if an alert is delayed. These notifications run independently of the GoHighLevel payment workflow below.
 
-1. Check the paid order in Whop. Use Whop's receipt and send buyers the [intake link](https://aurexbusinesslab.com/business-checkup/intake) after launch. The website cannot configure the Whop receipt.
+1. Check the paid order in Whop. Whop redirects buyers to [website intake](https://aurexbusinesslab.com/business-checkup/intake). The payment workflow notifies Kalob, emails the intake link to the buyer, creates a follow-up task and records the receipt. Check delivery before resending anything.
 2. The noindex intake posts to `/api/leads` using the existing server-only `GHL_WEBHOOK_URL`. Route submissions with sourcePage `/business-checkup/intake` separately from sales inquiries. Update any existing GHL filters for this new path before launch. Old intake links redirect and older form submissions use the new sourcePage. Anyone can open this blank form. Match the email to the purchase and confirm authorization directly before work. Failed submissions retain answers on the page. An optional tab-scoped draft saves only business name, website, service area and priority service. Reconfirm permission each time. No customer records are served from this URL.
 3. Agree on restrictions, scope, delivery timing and test channels with the buyer. Avoid recordings, bookings and dispatches. Flag test inquiries for cleanup. Deliver a written call and text log, seven grades, a prioritized plan and a personal video privately in 5 to 7 days. The complimentary call after delivery is optional. Spend the first 20 minutes on findings and the last 10 pitching the package. No refunds once delivered.
 4. For cancellations, disputes, refunds and unexpected totals, check Whop and reconcile the task manually. Pause the plan in Whop if needed.
@@ -15,11 +15,17 @@ Whop sends the seller payment emails and push alerts for purchases and renewals.
 
 The Aurex Local Growth Engine has a $2,500 one-time Setup. The Checkup earns a fixed $300 credit when the client moves forward within 30 days, leaving $2,200 for Setup. The first 90 days cost $1,500/month with a 90-day minimum. Month 4 onward is $2,000 to $3,500/month. Core work connects landing pages, video sales letters, scheduling, service updates, customer and patient follow-up, and win-back campaigns with GoHighLevel. Paid ad management is optional at an additional $1,000/month. Custom on-site video shoots are excluded. One full-time roofer per metro. No Checkup exclusivity.
 
-## Optional signed payment handoff
+## One optional purchase text
+
+Direct Whop links still work for email-only checkout. The unchecked text option on the Aurex website uses a production-only Whop key with checkout configuration creation permission. The server creates checkout for the same plan, including the permission, its timestamp, a US-format number and a fingerprint of the buyer email. The signed event must match that email and arrive within 24 hours. Missing or invalid consent falls back to email. Never infer permission from a contact, the mystery shop numbers or the billing number.
+
+The published workflow uses `audit_paid_sms` for the text path and `audit_paid` for email only. The text path sets the contact phone from `smsPhone`, checks for an exact match and sends one intake reminder. Respect SMS DND. Verify phone mapping, email, task and text in HighLevel execution history on the first opted-in order. A webhook acknowledgment does not confirm inbox or carrier delivery. Never replay a customer order to test.
+
+## Signed payment handoff
 
 Configure the server variables in `.env.example` only on the intended environment. Use a separate HTTPS workflow for `GHL_AUDIT_WEBHOOK_URL`. The workflow must upsert by the Whop payment ID in `receipt`, persist that key across workers and retries, and create a single task per paid order. Acknowledge only after durable receipt. The website sends an Idempotency-Key header and coalesces repeats for one hour per worker. Count purchases in Whop or by distinct reconciled payment ID.
 
-Subscribe the account in `WHOP_ACCOUNT_ID` to Whop v1 `payment.succeeded` at `/api/whop`. Store the raw endpoint signing key in `WHOP_WEBHOOK_SECRET`. Test the dated payload against a sandbox transaction before enabling. The handler verifies the raw request via the Whop SDK, account, paid status, single plan, quantity and $299 USD subtotal and total. Only event, source page, receipt, buyer email, amount, currency and intake path go to the workflow.
+Subscribe the account in `WHOP_ACCOUNT_ID` to Whop v1 `payment.succeeded` at `/api/whop`. Store the raw endpoint signing key in `WHOP_WEBHOOK_SECRET`. Test the dated payload against a sandbox transaction before enabling. The handler verifies the raw request via the Whop SDK, account, paid status, single plan, quantity and $299 USD subtotal and total. The workflow receives the event, source page, receipt, buyer email, amount, currency and intake path. Opted-in orders also include the mobile number, permission statement and opt-in time.
 
 A 204 indicates delivery or an unrelated event. A 401 indicates failed verification. Review 400 and 422 for unexpected payloads, including differences due to taxes or discounts. A 502 or 503 requires checking delivery or configuration. Monitor failed deliveries and replay the original event through Whop after fixing the workflow. Reconcile paid orders against tasks, including after outages. Do not collect another payment.
 

@@ -110,6 +110,10 @@ test("intake requires permission, preserves details on failure and cannot record
   await page.getByRole("checkbox").check();
   await submit.click();
   await expect(page.locator("#textNumber-error")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Use the call number for texts" })
+    .click();
+  await expect(page.locator("#textNumber")).toHaveValue("6625550100");
   await page.locator("#textNumber").fill("6625550111");
   let attempts = 0;
   await page.route("**/api/leads", (route) => {
@@ -130,5 +134,34 @@ test("intake requires permission, preserves details on failure and cannot record
   await expect(page.getByRole("status")).toContainText("Details received");
   expect(JSON.stringify(await googleCommands(page))).not.toMatch(
     /purchase|audit_paid|conversion|contact_submit|alex@example/,
+  );
+});
+test("checkout stays direct unless the buyer requests one confirmation text", async ({
+  page,
+}) => {
+  await page.goto("/business-checkup");
+  const block = page.locator(".buyer-checkout").first();
+  const box = block.getByRole("checkbox");
+  await expect(box).not.toBeChecked();
+  await box.check();
+  await block.getByLabel("US mobile number").fill("6625550100");
+  await block.getByLabel("Email you’ll use at Whop").fill("buyer@example.com");
+  await page.route("**/api/checkup-checkout", (route) => {
+    expect(route.request().postDataJSON()).toEqual({
+      consent: true,
+      phone: "6625550100",
+      email: "buyer@example.com",
+    });
+    return route.fulfill({ status: 503, body: "" });
+  });
+  await block.getByRole("button", { name: "Continue to Whop" }).click();
+  await expect(block.getByRole("alert")).toBeVisible();
+  await box.uncheck();
+  await expect(block.getByRole("link", { name: /Get my/ })).toHaveAttribute(
+    "href",
+    "https://whop.com/checkout/plan_uid6VpzUqBsdG/",
+  );
+  expect(JSON.stringify(await googleCommands(page))).not.toMatch(
+    /buyer@example|6625550100/,
   );
 });

@@ -1,0 +1,92 @@
+import { audit } from "@/content/audit";
+import {
+  mobile,
+  confirmationConsent,
+  confirmationTerms,
+} from "@/lib/checkup-text";
+import { createHash } from "node:crypto";
+import { z } from "zod";
+
+const reject = (status: number) => new Response(null, { status });
+const attempts = new Map<string, { count: number; expires: number }>();
+
+export async function POST(request: Request) {
+  const key = process.env.WHOP_CHECKOUT_KEY,
+    account = process.env.WHOP_ACCOUNT_ID;
+  if (!key || !account) return reject(503);
+  if (request.headers.get("origin") !== new URL(request.url).origin)
+    return reject(403);
+  if (!request.headers.get("content-type")?.startsWith("application/json"))
+    return reject(415);
+  if (Number(request.headers.get("content-length")) > 1024) return reject(413);
+  const now = Date.now();
+  for (const [id, a] of attempts) if (a.expires <= now) attempts.delete(id);
+  const ip = request.headers.get("x-real-ip") || "unknown";
+  const attempt = attempts.get(ip) ?? { count: 0, expires: now + 60000 };
+  if (attempt.count >= 6 || attempts.size >= 10000) return reject(429);
+  attempt.count++;
+  attempts.set(ip, attempt);
+  try {
+    const text = await request.text();
+    if (text.length > 1024) return reject(413);
+    const input = z
+      .object({
+        phone: z.string(),
+        email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+        consent: z.literal(true),
+      })
+      .strict()
+      .safeParse(JSON.parse(text));
+    if (!input.success) return reject(400);
+    const phone = mobile(input.data.phone);
+    if (!phone) return reject(400);
+    // Bind the permission to this buyer, even if the hosted link is shared.
+    const metadata = {
+      checkup_sms: "v1",
+      checkup_mobile: phone,
+      checkup_opted_at: new Date(now).toISOString(),
+      checkup_buyer: createHash("sha256")
+        .update(input.data.email)
+        .digest("hex"),
+      checkup_consent: confirmationConsent,
+      checkup_terms: confirmationTerms,
+      checkup_source: "aurexbusinesslab.com",
+    };
+    const response = await fetch(
+      "https://api.whop.com/api/v1/checkout_configurations",
+      {
+        method: "POST",
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          Authorization: "Bearer " + key,
+          "Content-Type": "application/json",
+          "Api-Version-Date": "2026-12-23",
+        },
+        body: JSON.stringify({
+          account_id: account,
+          variant_id: audit.planId,
+          metadata,
+          redirect_url: "https://aurexbusinesslab.com/business-checkup/intake",
+        }),
+      },
+    );
+    if (!response.ok) return reject(502);
+    const session = await response.json();
+    if (
+      session.account_id !== account ||
+      typeof session.purchase_url !== "string" ||
+      !/^https:\/\/whop\.com\/checkout\/[\w-]+\/?(?:\?[^#]*)?$/.test(
+        session.purchase_url,
+      )
+    )
+      return reject(502);
+    return Response.json(
+      { url: session.purchase_url },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    return reject(error instanceof SyntaxError ? 400 : 502);
+  }
+}

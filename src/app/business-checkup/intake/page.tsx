@@ -1,6 +1,8 @@
+import Image from "next/image";
 import { Shell } from "@/components/authority/shared";
 import { ContactForm } from "@/components/studio/contact-form";
-import Link from "next/link";
+import { site } from "@/lib/site-config";
+import "./intake.css";
 
 export const metadata = {
   title: "Business Checkup intake",
@@ -9,33 +11,40 @@ export const metadata = {
 export default function Intake() {
   return (
     <Shell>
-      <div className="au">
-        <div className="au-wrap au-section">
-          <p className="au-label">For Whop buyers</p>
-          <h1>
-            Your Business Checkup <em>worksheet.</em>
-          </h1>
-        </div>
-      </div>
-      <section className="l-form-section" aria-label="Business Checkup intake">
-        <div className="l-wrap l-form-layout">
-          <aside className="l-form-aside">
-            <h2>What can I test?</h2>
+      <section
+        className="l-form-section buyer"
+        aria-label="Business Checkup intake"
+      >
+        <div className="au-wrap buyer-layout">
+          <aside className="buyer-note">
+            <span className="au-tab" aria-hidden="true" />
+            <p className="au-label">Buyer intake</p>
+            <h1>
+              Your Business <em>Checkup.</em>
+            </h1>
+            <div className="buyer-person">
+              <Image src={site.founderPhoto} alt="" width={64} height={64} />
+              <div>
+                <strong>Kalob Adair</strong>
+                <br />
+                Owner, Aurex Business Labs
+              </div>
+            </div>
             <p>
-              Use the email from your Whop receipt. I’ll verify your purchase
-              and confirm the details with you before I call or text.
+              Thanks for trusting me with this. I’ll use your answers to
+              approach your business the way a real customer would.
             </p>
             <p>
-              Include the exact business numbers I should use. Tell me about any
-              hours, teams or services to avoid. I won’t book an appointment or
-              request a dispatch.
+              I’ll confirm the plan with you first. I won’t record calls, book
+              an appointment or ask for a dispatch.
             </p>
-            <p>
-              Still deciding?{" "}
-              <Link className="au-text" href="/business-checkup">
-                Read about the Business Checkup
-              </Link>
-            </p>
+            <div className="buyer-after">
+              <strong>What you’ll get in 5 to 7 days</strong>
+              <p>
+                My call and text log, seven grades, what I’d fix first and a
+                personal video walkthrough.
+              </p>
+            </div>
           </aside>
           <ContactForm intake />
         </div>
