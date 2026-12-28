@@ -83,6 +83,16 @@ assert.equal(await send({}, false, new Date(Date.now() - 600000)), 401);
 for (const type of ["payment.failed", "payment.canceled"])
   assert.equal(await send({ type }), 204);
 assert.equal(await send({ account_id: "biz_other" }), 204);
+assert.equal(await send({ api_version: "v2" }), 400);
+assert.equal(await send({ account_id: null, type: "payment.pending" }), 204);
+for (const account_id of [undefined, null, account]) {
+  for (const inner of [undefined, null, "biz_other"]) {
+    assert.equal(
+      await send({ account_id, data: { ...data, account_id: inner } }),
+      422,
+    );
+  }
+}
 assert.equal(
   await send({ data: { ...data, line_items: [{ variant_id: "plan_other" }] } }),
   204,
@@ -95,8 +105,11 @@ for (const change of [
 ])
   assert.equal(await send({ data: { ...data, ...change } }), 422);
 assert.equal(calls, 0);
-assert.equal(await send(), 502);
-assert.deepEqual(await Promise.all([send(), send()]), [204, 204]);
+assert.equal(await send({ account_id: null }), 502);
+assert.deepEqual(
+  await Promise.all([send({ account_id: undefined }), send()]),
+  [204, 204],
+);
 assert.equal(await send(), 204);
 assert.equal(calls, 2);
 console.log(

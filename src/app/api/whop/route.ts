@@ -86,15 +86,23 @@ export async function POST(request: Request) {
   const envelope = z
     .object({
       type: z.string(),
-      account_id: z.string(),
+      // Whop v1 allows this field to be omitted or null on the envelope.
+      // The actual payment must still identify the configured account.
+      account_id: z.string().nullish(),
       api_version: z.literal("v1"),
       data: z.unknown(),
     })
     .safeParse(event);
-  if (!envelope.success) return respond(400);
+  if (!envelope.success) {
+    // Report only schema field names to the signed sender, never buyer data.
+    return Response.json(
+      { invalid: envelope.error.issues.map((issue) => issue.path.join(".")) },
+      { status: 400 },
+    );
+  }
   if (
     envelope.data.type !== "payment.succeeded" ||
-    envelope.data.account_id !== account
+    (envelope.data.account_id != null && envelope.data.account_id !== account)
   )
     return respond(204);
   const items = z
