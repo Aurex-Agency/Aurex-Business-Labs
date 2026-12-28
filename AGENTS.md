@@ -25,7 +25,7 @@ This block is written and re-added by `next dev` . verify at `node_modules/next/
 - Use the supplied Aurex Business Labs wordmarks and cobalt bookmark in public/brand, Inter and Bodoni Moda. src/app/owner.css owns the new pages and shared chrome. src/app/globals.css retains the underlying system and contractor pages.
 - Keep essential content static and readable. Preserve reduced motion, captions, focus and keyboard support. Retained learning pages use the shared LazyMotion provider. Avoid React ViewTransition due to earlier hydration errors.
 - The /call application uses the trade list in src/lib/funnel.ts.
-- /call redirects to the pay-first Checkup. Preserve /call/booked for existing confirmations. Never require a pre-purchase call.
+- /call redirects to the pay-first Checkup. Preserve /call/booked for existing confirmations. Never require a pre-purchase call. Route legacy /call submissions only to FUNNEL_WEBHOOK_URL. GoHighLevel handles the Meta Schedule event. Preserve booking query cleanup.
 - Gate the verified aggregate and anonymous roofing results separately. Keep their disclaimers and never add them together. Paid ad management costs an extra $1,000/month. Never add identifying details or media. Keep post-core offers out of acquisition pages. See docs/AUDIT.md for scope.
 
 - Maintain WCAG 2.2 AA expectations, keyboard navigation, focus visibility, error associations, and at least 44px practical touch targets.
@@ -45,6 +45,7 @@ This block is written and re-added by `next dev` . verify at `node_modules/next/
 - Missing or failed production webhook delivery must return an error, never simulated success.
 - LEAD_DEV_MODE=true allows redacted local simulation only outside production.
 - Analytics must remain disabled without IDs. Conversions require confirmed submission, not a page view.
+- NEXT_PUBLIC_GHL_TRACKING_ID loads GoHighLevel external tracking site-wide with lazyOnload. It records visits and sends submitted form fields to GoHighLevel for attribution, so keep the privacy policy accurate if forms or tracking change.
 - Run npm run lint, npm run typecheck, npm run build, npm run test:e2e, npm run test:a11y, and npm run test:api.
 - Set PLAYWRIGHT_BASE_URL to test an existing production server. Browser tests use the approved GA4 ID explicitly, with GTM/Ads/Meta IDs and GHL/Zoom embed URLs unset. Analytics has no default enabled IDs. Google requests are intercepted so tests cannot send analytics traffic. The calendar and embed script are stubbed during regression tests. With the live webhook in .env.local, use a separate test server started with GHL_WEBHOOK_URL= on port 3002 to prevent test leads from reaching GHL.
 - Capture and inspect requested viewport screenshots in artifacts/. Do not publish test artifacts.

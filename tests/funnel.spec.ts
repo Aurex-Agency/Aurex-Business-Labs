@@ -38,20 +38,26 @@ test("legacy application redirects to pay-first checkout without firing a conver
   );
   expect(await standardEvents(page)).toEqual([]);
 });
-test("booked page fires Schedule once per session", async ({ page }) => {
+test("booking confirmation clears personal details and leaves Schedule to GoHighLevel", async ({
+  page,
+}) => {
   await page.goto(
-    "/call/booked?event_start_time=2026-10-15T15:00:00Z&assigned_to=Aurex",
+    "/call/booked?event_start_time=2026-10-15T15:00:00Z&assigned_to=Aurex&invitee_first_name=Alex&invitee_email=alex%40example.com&answer_1=6625550100",
   );
+  await expect(page).toHaveURL(/\/call\/booked$/);
+  await expect(page.getByText(/^Alex, the calendar invite/)).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 1, name: /You’re booked/ }),
   ).toBeVisible();
   await expect(page.getByText(/October 15/)).toBeVisible();
-  await expect
-    .poll(() => standardEvents(page))
-    .toEqual([["track", "Schedule", {}]]);
+  await page.waitForTimeout(1500);
+  // Schedule comes from GoHighLevel; the browser sends Meta nothing here.
+  const calls = await page.evaluate(() =>
+    JSON.stringify((window as unknown as { __pixel: unknown[][] }).__pixel),
+  );
+  expect(calls).not.toMatch(/Schedule|calendar_booked/);
   await page.reload();
-  await expect(page.getByText(/October 15/)).toBeVisible();
-  expect(await standardEvents(page)).toEqual([]);
+  await expect(page.getByText("Booked and on the calendar")).toBeVisible();
 });
 
 for (const path of ["/call/booked"])
