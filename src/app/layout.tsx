@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { AttributionCapture } from "@/components/landing/attribution-capture";
 import type { Metadata, Viewport } from "next";
-import { Geist, Instrument_Serif } from "next/font/google";
+
 import { site } from "@/lib/site-config";
 import { AnalyticsScripts } from "@/components/landing/analytics-scripts";
 import { MotionProvider } from "@/components/landing/motion-provider";
@@ -10,18 +10,8 @@ import {
   motionScript,
 } from "@/components/landing/reveal-observer";
 import "./globals.css";
-const sans = Geist({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-});
+import "./owner.css";
+import "./checkup.css";
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   verification: {
@@ -42,9 +32,9 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "Aurex Business Labs. Customer acquisition and revenue systems for residential contractors.",
+        width: 1640,
+        height: 720,
+        alt: "Aurex Business Labs. Kalob Adair, owner.",
       },
     ],
   },
@@ -55,18 +45,14 @@ export const metadata: Metadata = {
     images: ["/opengraph-image"],
   },
 };
-export const viewport: Viewport = { themeColor: "#070c13" };
+export const viewport: Viewport = { themeColor: "#faf8f2" };
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${sans.variable} ${serif.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
       </head>

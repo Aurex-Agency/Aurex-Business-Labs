@@ -1,3 +1,12 @@
+import {
+  audit,
+  checkupLabel,
+  engine,
+  notes,
+  adTerms,
+  creditTerms,
+  rateTerms,
+} from "@/content/audit";
 import { site } from "@/lib/site-config";
 export function GET() {
   return new Response(
@@ -7,12 +16,16 @@ export function GET() {
 
 ## Explore
 ${[
-  ["Start here", "/start-here"],
-  ["Free resources", "/resources"],
+  [audit.name, audit.path],
+  ["Sample scorecard", audit.path + "/sample"],
+  ["Meet Kalob Adair", "/about"],
+  ["Aurex Field Notes", "/resources"],
   ["Revenue Capture System", "/revenue-capture-system"],
   ["Results", "/results"],
-  ["Revenue Leakage Audit", "/apply"],
-  ["About", "/about"],
+  ["Anonymous roofing case study", "/results/roofing-revenue-system"],
+  [engine.name, engine.path],
+  ...notes.map((n) => [n.title, "/resources/" + n.slug]),
+  ["Contractor guides", "/start-here"],
   ["Insights", "/insights"],
   ["Contact", "/contact"],
   ["Results methodology", "/results/methodology"],
@@ -23,7 +36,9 @@ ${[
   .map(([label, path]) => `- [${label}](${site.url}${path})`)
   .join("\n")}
 
-The Aurex Revenue Capture System connects Capture, Convert, Recover and Compound. This supplementary index does not guarantee AI inclusion or citation.
+The ${checkupLabel} is a one-time purchase open to any service business. Written permission is required for unrecorded calls and texts. In 5 to 7 days, Kalob sends a log, seven grades, a prioritized plan and a personal video. An optional 30-minute call covers findings for 20 minutes and a sales offer for 10. No refunds once delivered.
+The Growth Engine handles intake, scheduling, reminders, service updates, feedback and reactivation so staff can focus on customers. Custom on-site video shoots are outside the core scope.
+${creditTerms} ${rateTerms} ${adTerms} Full-time Growth Engine clients have one-roofer-per-metro exclusivity. The Checkup has no exclusivity.
 `,
     { headers: { "Content-Type": "text/plain; charset=utf-8" } },
   );

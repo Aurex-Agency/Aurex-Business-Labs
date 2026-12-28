@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { captureAttribution } from "@/lib/attribution";
@@ -510,13 +511,13 @@ export function FunnelApplication({
           {step === 0 && (
             <p className="l-small l-call-legal">
               By continuing you agree to our{" "}
-              <a className="l-inline" href="/privacy">
+              <Link className="l-inline" href="/privacy">
                 privacy policy
-              </a>{" "}
+              </Link>{" "}
               and{" "}
-              <a className="l-inline" href="/terms">
+              <Link className="l-inline" href="/terms">
                 terms
-              </a>
+              </Link>
               . We never sell your information.
             </p>
           )}

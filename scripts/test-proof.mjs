@@ -10,20 +10,22 @@ const source = ts.transpileModule(
     },
   },
 ).outputText;
-const { roofingProof, publishableProof } = await import(
+const { roofingProof, clientRevenue, publishableProof } = await import(
   `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
 );
-assert.equal(publishableProof(roofingProof), false);
-for (const verificationStatus of ["pending", "verified"])
-  for (const permissionToPublish of [false, true])
-    assert.equal(
-      publishableProof({
-        ...roofingProof,
-        verificationStatus,
-        permissionToPublish,
-      }),
-      verificationStatus === "verified" && permissionToPublish,
-    );
+assert.equal(publishableProof(roofingProof), true);
+assert.equal(publishableProof(clientRevenue), true);
+for (const record of [clientRevenue, roofingProof])
+  for (const verificationStatus of ["pending", "verified"])
+    for (const permissionToPublish of [false, true])
+      assert.equal(
+        publishableProof({
+          ...record,
+          verificationStatus,
+          permissionToPublish,
+        }),
+        verificationStatus === "verified" && permissionToPublish,
+      );
 console.log(
   "Proof publication requires both verification and permission in all four combinations.",
 );

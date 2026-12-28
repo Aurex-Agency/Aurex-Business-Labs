@@ -51,12 +51,11 @@ export function TrustStrip() {
       {approved ? (
         <>
           <p className="l-call-proof">
-            Built the digital infrastructure that generated{" "}
+            One anonymous roofing company saw{" "}
             <strong>
-              ${result.amount.toLocaleString("en-US")} in{" "}
-              {roofingProof.resultType}
-            </strong>{" "}
-            for a {roofingProof.clientDisplayName} {result.label}.
+              {result.label} in {roofingProof.resultType}
+            </strong>
+            .
           </p>
           {shot && (
             <figure className="l-call-shot">

@@ -1,10 +1,6 @@
 import { pageMeta } from "@/lib/seo";
-import {
-  Shell,
-  PageHero,
-  FinalCTA,
-  Schema,
-} from "@/components/authority/shared";
+import { Shell, Schema } from "@/components/authority/shared";
+import { Close } from "@/components/audit/sections";
 import { WorkGrid } from "@/components/studio/motion";
 import { site } from "@/lib/site-config";
 export const metadata = pageMeta(
@@ -22,24 +18,27 @@ export default function Work() {
           url: `${site.url}/work`,
         }}
       />
-      <PageHero
-        eyebrow="Selected work"
-        path="/work"
-        scene="work"
-        title={
-          <>
-            Every business has <em>its own character.</em>
-          </>
-        }
-        description="The work should show it. A selection of digital experiences shaped around the people, products, and decisions behind each business."
-      />
+      <div className="au">
+        <section className="au-wrap au-section">
+          <p className="au-label">Selected work</p>
+          <h1>
+            Websites <em>we’ve built.</em>
+          </h1>
+          <p>
+            Take a look at how we’ve helped businesses explain what they do and
+            make it easier for customers to reach them.
+          </p>
+        </section>
+      </div>
       <section className="l-work-section" aria-label="Selected projects">
         <div className="l-wrap">
           <h2 className="sr-only">Selected projects</h2>
           <WorkGrid />
         </div>
       </section>
-      <FinalCTA />
+      <div className="au">
+        <Close />
+      </div>
     </Shell>
   );
 }

@@ -1,0 +1,127 @@
+import { unwrapWebhook } from "@whop/sdk/helpers";
+import { z } from "zod";
+import { audit } from "@/content/audit";
+
+const price = z.object({
+  amount: z
+    .string()
+    .regex(/^\d+(\.\d{1,2})?$/)
+    .refine((v) => Number(v) === audit.price),
+  currency: z.literal("usd"),
+});
+const payment = z.object({
+  id: z.string().regex(/^pay_[a-zA-Z0-9]+$/),
+  account_id: z.string(),
+  status: z.literal("paid"),
+  substatus: z.literal("succeeded"),
+  customer_email: z.email(),
+  subtotal: price,
+  total: price,
+  line_items: z.tuple([
+    z.object({
+      variant_id: z.literal(audit.planId),
+      quantity: z.literal(1),
+      subtotal: price,
+    }),
+  ]),
+});
+// Coalesce retries in this worker. The workflow must also deduplicate on receipt.
+const deliveries = new Map<
+  string,
+  { expires: number; pending: Promise<boolean> }
+>();
+async function deliver(url: string, order: z.infer<typeof payment>) {
+  try {
+    const result = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": order.id,
+      },
+      body: JSON.stringify({
+        event: "audit_paid",
+        sourcePage: audit.path,
+        receipt: order.id,
+        email: order.customer_email,
+        amount: audit.price,
+        currency: "USD",
+        intakePath: audit.path + "/intake",
+      }),
+      signal: AbortSignal.timeout(8000),
+      redirect: "error",
+      cache: "no-store",
+    });
+    return result.ok;
+  } catch {
+    return false;
+  }
+}
+const respond = (status: number) => new Response(null, { status });
+export async function POST(request: Request) {
+  const key = process.env.WHOP_WEBHOOK_SECRET;
+  const account = process.env.WHOP_ACCOUNT_ID;
+  const url = process.env.GHL_AUDIT_WEBHOOK_URL;
+  if (
+    !key ||
+    !account ||
+    !url ||
+    !URL.canParse(url) ||
+    new URL(url).protocol !== "https:"
+  )
+    return respond(503);
+  const limit = 256 * 1024;
+  if (Number(request.headers.get("content-length")) > limit)
+    return respond(413);
+  let event: unknown;
+  try {
+    const body = await request.text();
+    if (Buffer.byteLength(body) > limit) return respond(413);
+    event = unwrapWebhook(body, {
+      headers: Object.fromEntries(request.headers),
+      key,
+    });
+  } catch {
+    return respond(401);
+  }
+  const envelope = z
+    .object({
+      type: z.string(),
+      account_id: z.string(),
+      api_version: z.literal("v1"),
+      data: z.unknown(),
+    })
+    .safeParse(event);
+  if (!envelope.success) return respond(400);
+  if (
+    envelope.data.type !== "payment.succeeded" ||
+    envelope.data.account_id !== account
+  )
+    return respond(204);
+  const items = z
+    .object({
+      line_items: z.array(z.object({ variant_id: z.string().nullable() })),
+    })
+    .safeParse(envelope.data.data);
+  if (
+    items.success &&
+    !items.data.line_items.some((i) => i.variant_id === audit.planId)
+  )
+    return respond(204);
+  const parsed = payment.safeParse(envelope.data.data);
+  // Unexpected payments require manual reconciliation, including any different total.
+  if (!parsed.success || parsed.data.account_id !== account)
+    return respond(422);
+  const order = parsed.data,
+    now = Date.now();
+  for (const [id, value] of deliveries)
+    if (value.expires <= now) deliveries.delete(id);
+  let record = deliveries.get(order.id);
+  if (!record) {
+    if (deliveries.size >= 5000) return respond(503);
+    record = { expires: now + 3600000, pending: deliver(url, order) };
+    deliveries.set(order.id, record);
+  }
+  if (await record.pending) return respond(204);
+  if (deliveries.get(order.id) === record) deliveries.delete(order.id);
+  return respond(502);
+}

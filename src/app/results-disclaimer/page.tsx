@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { Shell, PageHero } from "@/components/authority/shared";
 export const metadata = pageMeta(
@@ -18,11 +19,12 @@ export default function Page() {
         <div className="l-wrap">
           <div className="l-prose">
             <section>
-              <h2>Review status</h2>
+              <h2>About the sample Business Checkup</h2>
               <p>
-                This disclaimer is a template requiring professional review
-                before launch. It must be checked against approved client
-                releases and published evidence.
+                The sample report uses a fictional company and invented
+                conversations to demonstrate the format. The anonymous roofing
+                case study describes one client’s unusual results. Those results
+                aren’t typical or part of the $299 Business Checkup.
               </p>
             </section>
             <section>
@@ -64,9 +66,9 @@ export default function Page() {
               </p>
             </section>
             <p>
-              <a className="l-inline" href="/contact">
+              <Link className="l-inline" href="/contact">
                 Contact Aurex Business Labs
-              </a>
+              </Link>
             </p>
           </div>
         </div>

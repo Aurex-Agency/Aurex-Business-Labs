@@ -8,6 +8,8 @@ export default defineConfig([
     ".next/**",
     "next-env.d.ts",
     "artifacts/**",
+    "**/* 2.tsx",
+    "**/* 2.ts",
     "playwright-report/**",
     "test-results/**",
   ]),

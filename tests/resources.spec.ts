@@ -7,7 +7,7 @@ test("homepage directs readers to ungated resources without sales or financial q
 }) => {
   await page.goto("/");
   await page
-    .getByRole("link", { name: "Explore free resources", exact: false })
+    .getByRole("link", { name: "All field notes", exact: false })
     .click();
   await expect(page).toHaveURL(/\/resources$/);
   await expect(page.getByText("No sign-up required")).toBeVisible();
@@ -118,10 +118,10 @@ test("educational content and downloads remain available without JavaScript", as
   const page = await context.newPage();
   await page.goto(process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:3002/");
   await expect(
-    page.getByRole("heading", { name: "Good work deserves a better system." }),
+    page.getByRole("heading", { name: /What happens.*your business/ }),
   ).toBeVisible();
   await page
-    .getByRole("link", { name: "Explore free resources", exact: false })
+    .getByRole("link", { name: "All field notes", exact: false })
     .click();
   await page
     .getByRole("link", { name: /Open Estimate Follow-up Playbook/ })

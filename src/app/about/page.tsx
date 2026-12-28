@@ -1,108 +1,80 @@
+import { Shell, Schema } from "@/components/authority/shared";
 import Image from "next/image";
+import { Close, Questions } from "@/components/audit/sections";
+import { organization, pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site-config";
-import { pageMeta, organization } from "@/lib/seo";
-import {
-  Shell,
-  PageHero,
-  Section,
-  FinalCTA,
-  Schema,
-} from "@/components/authority/shared";
+import Link from "next/link";
 export const metadata = pageMeta(
-  "About Aurex Business Labs",
-  "Customer acquisition and revenue systems for established residential contractors.",
+  "Meet Kalob Adair, Owner of Aurex Business Labs",
+  "Meet the North Mississippi owner who handles every client conversation and performs your $299 Business Checkup.",
   "/about",
 );
-const principles = [
-  [
-    "Own the next step.",
-    "Every inquiry, estimate and follow-up needs a clear owner and a clear next action.",
-  ],
-  [
-    "Fix the actual constraint.",
-    "Use the scorecard to find whether acquisition, response, booking, sales or capacity needs attention.",
-  ],
-  [
-    "Evidence over promises.",
-    "Show the work. Be clear about what is known. Publish results only when the evidence and permissions support them.",
-  ],
-];
-export default function About() {
+export default function Page() {
   return (
     <Shell>
-      <Schema data={organization} />
-      <PageHero
-        eyebrow="About Aurex Business Labs"
-        path="/about"
-        title={
-          <>
-            Built around <em>the sold job.</em>
-          </>
-        }
-        description="Aurex Business Labs connects acquisition, lead handling, opportunity recovery, referrals, and repeat business into one measurable system."
+      <Schema
+        data={[
+          organization,
+          {
+            "@type": "ProfilePage",
+            url: site.url + "/about",
+            mainEntity: organization.founder,
+          },
+        ]}
       />
-      <section className="l-section l-about">
-        <div className="l-wrap">
-          <p className="l-eyebrow" data-reveal="fade">
-            Our point of view
-          </p>
-          <h2 className="l-statement" data-reveal>
-            From marketing activity to the outcomes{" "}
-            <em>your business runs on.</em>
-          </h2>
-          <div className="l-split l-about-split" data-reveal>
-            <p className="l-lead">
-              Aurex Business Labs is a customer acquisition and revenue systems
-              company for established residential contractors.
+      <div className="au">
+        <section className="au-hero au-wrap">
+          <div className="au-copy">
+            <p className="au-label">Aurex Business Labs / North Mississippi</p>
+            <h1>
+              Hey, I’m <br />
+              <em>Kalob Adair.</em>
+            </h1>
+            <p className="au-intro">
+              I own Aurex Business Labs. I’m the person who tests your
+              follow-up, records your walkthrough and answers your questions.
             </p>
-            <div>
-              <p>
-                We help contractors acquire customers, convert more
-                opportunities, recover missed revenue, and make each customer
-                worth more.
-              </p>
-              <p>
-                The Aurex Revenue Capture System connects Capture, Convert,
-                Recover and Compound. Tracking supports every stage, from the
-                original inquiry to the sold job and the next referral.
-              </p>
-            </div>
+            <Link href="/contact" className="au-text">
+              Get in touch with me →
+            </Link>
           </div>
-        </div>
-      </section>
-      {site.founderName && site.founderBio && (
-        <Section title={site.founderName} light>
-          <div className="l-split">
-            {site.founderPhoto && (
-              <Image
-                src={site.founderPhoto}
-                alt={site.founderName}
-                width={600}
-                height={750}
-                className="l-founder-photo"
-              />
-            )}
-            <p className="l-lead">{site.founderBio}</p>
+          <figure className="au-portrait au-golf">
+            <Image
+              src="/brand/kalob-golf.webp"
+              fill
+              preload
+              sizes="(max-width:760px) 90vw, 43vw"
+              alt="Kalob on the golf course"
+            />
+            <span className="au-tab" aria-hidden="true" />
+          </figure>
+        </section>
+        <section className="au-section au-wrap au-split">
+          <h2>
+            How I got <em>here.</em>
+          </h2>
+          <div>
+            <p>
+              I tried a lot of different jobs before I found my footing.
+              Starting my own business gave me a sense of purpose. It also put
+              me on the same side of the table as the people I work with.
+            </p>
+            <p>
+              As an owner, it’s easy to look at a quiet calendar and wonder if
+              you should spend more on ads. I’d like to know what happened to
+              the last five people who reached out first.
+            </p>
+            <p>
+              That’s why I call and text with your written permission, then wait
+              for a reply. Sometimes the next move is as simple as putting one
+              person in charge of missed calls. If that’s what I find, that’s
+              what I’ll tell you.
+            </p>
           </div>
-        </Section>
-      )}
-      <section className="l-section is-paper l-sheet">
-        <div className="l-wrap">
-          <div className="l-section-head" data-reveal>
-            <h2>What we hold ourselves to.</h2>
-          </div>
-          <div className="l-grid-3" data-stagger>
-            {principles.map(([h, p], i) => (
-              <article className="l-card" key={h} data-tilt>
-                <span className="l-index">0{i + 1}</span>
-                <h3>{h}</h3>
-                <p>{p}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-      <FinalCTA />
+        </section>
+        <Questions />
+        <Close />
+      </div>
     </Shell>
   );
 }

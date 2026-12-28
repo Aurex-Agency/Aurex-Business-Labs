@@ -1,12 +1,14 @@
 # Aurex Business Labs
 
-Aurex Business Labs is a customer acquisition and revenue systems company for established residential contractors. The public site is an educational field guide with original customer-journey graphics, practical tools, and downloadable resources. The Revenue Capture System provides the learning framework; the Revenue Leakage Audit remains a secondary path. Pricing, packages, payment terms, financial qualification questions, and monetary assurances are not public.
+Kalob Adair owns Aurex Business Labs, a marketing business serving service providers across industries. Roofing is the main example and case study. The $299 Business Checkup is the only online purchase. See [audit operations and launch checks](docs/AUDIT.md).
 
 ## Development
 
 Use Node.js 22 or newer. Run `npm ci`, configure `.env.local` from `.env.example` without overwriting existing credentials, then `npm run dev`. Production delivery requires the server-only `GHL_WEBHOOK_URL`; missing or failed delivery returns an error. `LEAD_DEV_MODE=true` permits redacted local simulation only outside production.
 
 ## Source
+
+- `src/content/audit.ts` and `src/components/audit` contain the offer, services, field notes, shared navigation and audit sections.
 
 - `src/content/work.ts`: four approved portfolio projects.
 - `src/components/learn`: original motion graphics, resource cards, scorecard, checklist, and reading paths.
@@ -16,14 +18,14 @@ Use Node.js 22 or newer. Run `npm ci`, configure `.env.local` from `.env.example
 - `src/content/articles.ts`: educational articles.
 - `src/lib/site-config.ts`: verified company facts and integrations.
 - `src/lib/lead-schema.ts` and `src/app/api/leads/route.ts`: validation and delivery. Legacy payload support remains for already-open forms.
-- `src/components/funnel` and `src/lib/funnel.ts`: the `/call` ads funnel (video, multi-step application, routing and booked page). Setup is in `docs/ADS_FUNNEL.md`.
+- `src/components/funnel` and `src/lib/funnel.ts`: legacy application handling and the existing booked page. New traffic goes to the Checkup.
 - `src/lib/attribution.ts`: first/latest campaign attribution with expiry.
-- `src/app/globals.css`: the single design system, organized as tokens, base, motion, primitives, chrome, shared components, homepage, learning pages, forms, inner pages and print. The earlier layered stylesheet is archived in docs/archive/legacy-globals.css and unused website-offer styles in docs/archive/legacy-landing.css. Neither is shipped.
-- Motion: an inline script sets `data-motion="on"` on the root before first paint only when the visitor allows motion. `src/components/landing/reveal-observer.tsx` marks `[data-reveal]`, `[data-stagger]` and `[data-play]` elements as they enter the viewport, and CSS plays the entrance. Interactive and scroll-linked motion uses motion/react with the shared LazyMotion provider. A fixed atmosphere layer (`ambient.tsx`) adds drifting glows, a blueprint grid, signal pulses, grain and the desktop cursor spotlight, and drives card tilt (`data-tilt`) and magnetic buttons. The homepage adds a WebGL light field that starts after the page is idle and a scroll-drawn journey line; inner pages can pass `scene` to `PageHero` for an animated illustration. Without scripts or with reduced motion, every page renders complete and still.
+- `src/app/owner.css` provides the new shared brand and page styles over the base styles in `src/app/globals.css`. `src/app/checkup.css` covers the homepage, offer sections and printable report. `src/content/checkup.ts` holds the fictional report. The wordmark, bookmark and local fonts are under `public/brand`.
+- The owner pages render static HTML with optional interactions. Retained guides use the shared LazyMotion provider and respect reduced motion.
 
 ## Routes
 
-The primary journey is `/`, `/start-here`, `/resources`, `/resources/[slug]`, `/insights`, and `/about`. The framework, results, audit, portfolio, contact, methodology, and legal routes remain available. `/contractor-revenue-scorecard` now points visitors to the evergreen free tool without promoting unconfirmed live sessions. Search endpoints include sitemap, robots, RSS, llms.txt and social metadata. `/call` and `/call/booked` are the paid ads funnel: no navigation, `noindex` and left out of the sitemap. See `URL_MIGRATION_MAP.md` for retired URLs.
+The homepage links to the Checkup, sample report, owner bio, Growth Engine and field notes. The old application redirects to the audit. Existing contractor tools and articles remain accessible. /call redirects to the Checkup. The legacy confirmation page remains outside the sitemap.
 
 ## Verification
 

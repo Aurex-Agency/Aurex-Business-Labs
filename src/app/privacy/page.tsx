@@ -13,7 +13,7 @@ export const metadata = pageMeta(
   "/privacy",
 );
 
-const updated = "October 12, 2026";
+const updated = "December 28, 2026";
 
 export default function Page() {
   return (
@@ -26,7 +26,7 @@ export default function Page() {
       summary={[
         {
           title: "Only what you choose to send",
-          text: "Our free guides, tools and downloads need no sign-up. We receive personal information when you send a contact message or an audit application.",
+          text: "Our free guides, tools and downloads need no sign-up. We receive personal information when you send a contact message or an audit request.",
         },
         {
           title: "Used to respond, never sold",
@@ -51,9 +51,8 @@ export default function Page() {
                 This policy explains how {companyName} (&ldquo;Aurex Business
                 Labs,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo;) handles
                 personal information collected through aurexbusinesslab.com (the
-                &ldquo;website&rdquo;). Aurex Business Labs provides customer
-                acquisition and revenue systems for established residential
-                contractors.
+                &ldquo;website&rdquo;). Aurex Business Labs provides marketing
+                audits and services for local businesses.
               </p>
               <p>
                 This policy covers the website only. If you become a client, the
@@ -83,19 +82,16 @@ export default function Page() {
                   "Your message",
                 ]}
               />
-              <h3>Revenue Leakage Audit application</h3>
-              <List
-                items={[
-                  "First and last name, work email and company name",
-                  "Phone number and website, if you add them",
-                  "Your role and trade",
-                  "Approximate monthly lead volume and your priority service",
-                  "Your biggest sales or marketing bottleneck",
-                  "Whether you have office or sales staff, capacity for more work and sales tracking in place",
-                  "Whether you are open to being featured as a case study",
-                  "Whether you agree to optional SMS reminders",
-                ]}
-              />
+              <h3>Business Checkup</h3>
+              <p>
+                Whop handles checkout and payment details under its privacy
+                policy. We use your purchase confirmation, business contact
+                details, website, service area, test instructions, written
+                permission and call and text logs to prepare and deliver the
+                report and video. We do not record calls. Test permission does
+                not enroll you in marketing messages. Never send us payment card
+                details or passwords.
+              </p>
               <h3>Strategy call application</h3>
               <List
                 items={[
@@ -200,8 +196,8 @@ export default function Page() {
           body: (
             <List
               items={[
-                "To respond to your message or audit application and arrange next steps",
-                "To prepare and deliver the Revenue Leakage Audit you request",
+                "To respond to your message or audit request and arrange next steps",
+                "To prepare and deliver the Checkup you request",
                 "To send appointment reminders by text message, only if you opted in",
                 "To understand which content and campaigns lead to inquiries, so we can improve them",
                 "To protect the website and our forms from spam, abuse and security threats",
@@ -278,10 +274,12 @@ export default function Page() {
             <>
               <p>
                 The website itself does not set cookies. It uses your
-                browser&rsquo;s local and session storage only for the campaign
-                details described in section 3. When analytics or advertising
-                services are enabled, they set their own cookies to measure
-                visits and conversions.
+                browser&rsquo;s local and session storage for campaign details.
+                If you save an audit draft, this tab also stores the business
+                name, website, service area and priority service until you clear
+                it, submit successfully or close the tab. When analytics or
+                advertising services are enabled, they set their own cookies to
+                measure visits and conversions.
               </p>
               <p>
                 You can block or delete cookies and local storage in your
@@ -381,10 +379,10 @@ export default function Page() {
           title: "Visitors outside the United States",
           body: (
             <p>
-              Aurex Business Labs serves contractors in the United States, and
-              information is processed and stored in the United States. If you
-              visit from elsewhere, your information will be transferred to and
-              handled in the United States under this policy.
+              Aurex Business Labs serves local businesses in the United States,
+              and information is processed and stored in the United States. If
+              you visit from elsewhere, your information will be transferred to
+              and handled in the United States under this policy.
             </p>
           ),
         },

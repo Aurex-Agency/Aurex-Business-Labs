@@ -208,7 +208,32 @@ export const contactSchema = leadSchema.extend({
     "Tell us a little about your project (at least 10 characters).",
   ),
 });
+export const testConsent =
+  "I’m authorized to give Aurex Business Labs written permission to make unrecorded test calls and send test texts to the business numbers above. I grant that permission for this Checkup only.";
+export const intakeSchema = contactSchema.extend({
+  serviceArea: clean(1, 160, "Tell me where you work."),
+  primaryService: auditSchema.shape.primaryService,
+  phone: leadSchema.shape.phone.refine(
+    (v) => !!v,
+    "Enter the business number to call.",
+  ),
+  textNumber: leadSchema.shape.phone.refine(
+    (v) => !!v,
+    "Enter the business number to text.",
+  ),
+  authorization: z.literal("yes", {
+    error: "Confirm your authority and written permission for calls and texts.",
+  }),
+});
 export const submissionSchema = z.union([
+  intakeSchema.extend({
+    ...submissionFields,
+    // Normalize submissions from worksheets opened before the rename.
+    sourcePage: z
+      .enum(["/business-checkup/intake", "/roofer-checkup/intake"])
+      .transform(() => "/business-checkup/intake" as const),
+    permissionText: z.literal(testConsent).default(testConsent),
+  }),
   contactSchema.extend({
     ...submissionFields,
     sourcePage: z.literal("/contact"),

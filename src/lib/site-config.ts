@@ -1,3 +1,4 @@
+import { audit, checkupLabel, engine, notes } from "../content/audit";
 import { roofingProof, type ProofRecord } from "./proof";
 import { videoEmbedUrl } from "./funnel";
 export function webUrl(value: string | undefined) {
@@ -15,7 +16,10 @@ export function webUrl(value: string | undefined) {
 const brandName = "Aurex Business Labs";
 const canonicalUrl = "https://aurexbusinesslab.com";
 const companyDescription =
-  "Aurex Business Labs is a customer acquisition and revenue systems company for established residential contractors. Through the Aurex Revenue Capture System, we help contractors generate qualified opportunities, improve lead response and booking, recover missed revenue, and build repeat and referral systems.";
+  "Kalob Adair owns Aurex Business Labs. The " +
+  checkupLabel +
+  " tests calls, texts and follow-up for service businesses. " +
+  engine.description;
 export const site = {
   brandName,
   name: brandName,
@@ -26,27 +30,24 @@ export const site = {
   canonicalUrl,
   canonical: canonicalUrl,
   url: canonicalUrl,
-  founderName: process.env.SITE_FOUNDER_NAME || "",
-  founderPhoto: /^\/(?!\/)/.test(process.env.SITE_FOUNDER_PHOTO || "")
-    ? process.env.SITE_FOUNDER_PHOTO
-    : undefined,
+  founderName: "Kalob Adair",
+  founderPhoto: "/brand/kalob-adair.webp",
   founderBio: process.env.SITE_FOUNDER_BIO || "",
   foundedYear: process.env.SITE_FOUNDED_YEAR || "",
   address: process.env.SITE_ADDRESS || "",
   serviceArea: "United States",
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "kalob@aurexagency.com",
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "",
   socialProfiles: [
     webUrl(process.env.SITE_LINKEDIN_URL),
     webUrl(process.env.SITE_YOUTUBE_URL),
     webUrl(process.env.SITE_FACEBOOK_URL),
   ].filter((v): v is string => !!v),
-  flagshipService: "Aurex Revenue Capture System",
+  flagshipService: audit.name,
   companyDescription,
   description: companyDescription,
-  shortDescription:
-    "Customer acquisition and revenue systems for established residential contractors.",
-  title: "Aurex Business Labs | Revenue Systems for Residential Contractors",
+  shortDescription: "Customer experience systems for service businesses.",
+  title: "Aurex Business Labs | Customer Experience & Local Growth",
   proofRecords: [roofingProof] as ProofRecord[],
   booking:
     webUrl(process.env.NEXT_PUBLIC_GHL_CALENDAR_EMBED_URL) ||
@@ -92,7 +93,10 @@ export const publicRoutes = [
   "/revenue-capture-system",
   "/results",
   "/results/roofing-revenue-system",
-  "/apply",
+  audit.path,
+  audit.path + "/sample",
+  engine.path,
+  ...notes.map((n) => "/resources/" + n.slug),
   "/about",
   "/contact",
   "/insights",

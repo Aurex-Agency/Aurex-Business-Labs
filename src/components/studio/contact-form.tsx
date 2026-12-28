@@ -1,23 +1,80 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { contactSchema } from "@/lib/lead-schema";
+import { contactSchema, intakeSchema, testConsent } from "@/lib/lead-schema";
 import { captureAttribution } from "@/lib/attribution";
 import { confirmedConversion, track } from "@/lib/analytics";
-export function ContactForm() {
+const draftKey = "aurex-audit-draft";
+const draftFields = [
+  "businessName",
+  "website",
+  "serviceArea",
+  "primaryService",
+];
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(draftKey);
+  } catch {
+    /* Storage is optional. */
+  }
+}
+export function ContactForm({ intake = false }: { intake?: boolean }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const start = useRef(0);
   const status = useRef<HTMLDivElement>(null);
+  const intakeForm = useRef<HTMLFormElement>(null);
+  const draftStatus = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const form = intakeForm.current;
+    if (!intake || !form || !draftStatus.current) return;
+    try {
+      const raw = sessionStorage.getItem(draftKey);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      for (const name of draftFields) {
+        const field = form.elements.namedItem(name);
+        if (
+          field instanceof HTMLInputElement &&
+          !field.value &&
+          typeof draft[name] === "string"
+        )
+          field.value = draft[name];
+      }
+      draftStatus.current.textContent =
+        "Business details restored. Confirm your contact details and permissions before sending.";
+    } catch {
+      clearDraft();
+    }
+  }, [intake]);
+  function saveDraft() {
+    if (!intakeForm.current || !draftStatus.current) return;
+    const data = new FormData(intakeForm.current);
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify(
+          Object.fromEntries(draftFields.map((name) => [name, data.get(name)])),
+        ),
+      );
+      draftStatus.current.textContent =
+        "Saved. Return to this page in the same tab to resume.";
+    } catch {
+      draftStatus.current.textContent =
+        "This browser couldn’t save your draft.";
+    }
+  }
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
     const form = e.currentTarget;
     const values = new FormData(form);
-    const parsed = contactSchema.safeParse(Object.fromEntries(values));
+    const parsed = (intake ? intakeSchema : contactSchema).safeParse(
+      Object.fromEntries(values),
+    );
     if (!parsed.success) {
       const errs = Object.fromEntries(
         parsed.error.issues.map((i) => [String(i.path[0]), i.message]),
@@ -39,7 +96,7 @@ export function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...parsed.data,
-          sourcePage: "/contact",
+          sourcePage: intake ? "/business-checkup/intake" : "/contact",
           companyWebsite: values.get("companyWebsite") || "",
           startedAt: start.current,
           attribution: captureAttribution(),
@@ -52,12 +109,17 @@ export function ContactForm() {
         );
         setErrors(result.fieldErrors || {});
       } else {
+        if (intake) clearDraft();
         setSent(true);
         setMessage(
-          "Message received. Thank you for telling us a little about your business. We’ll be in touch using the details you shared.",
+          intake
+            ? "Details received. I’ll match your email to your Whop purchase and confirm the test with you."
+            : "Message received. Thanks for telling me about your business. I’ll be in touch.",
         );
-        track("contact_submit");
-        confirmedConversion(result.receipt);
+        if (!intake) {
+          track("contact_submit");
+          confirmedConversion(result.receipt);
+        }
       }
     } catch {
       setMessage(
@@ -88,12 +150,13 @@ export function ContactForm() {
         </div>
       ) : (
         <form
+          ref={intakeForm}
           noValidate
           onSubmit={submit}
           onFocus={() => {
             if (!start.current) {
               start.current = Date.now();
-              track("contact_start");
+              if (!intake) track("contact_start");
             }
           }}
         >
@@ -101,10 +164,25 @@ export function ContactForm() {
             {[
               ["firstName", "First name", "given-name"],
               ["lastName", "Last name", "family-name"],
-              ["email", "Email", "email"],
+              ["email", intake ? "Whop email" : "Email", "email"],
               ["businessName", "Business name", "organization"],
               ["website", "Website (optional)", "url"],
-              ["phone", "Phone (optional)", "tel"],
+              [
+                "phone",
+                intake ? "Business number to call" : "Phone (optional)",
+                "tel",
+              ],
+              ...(intake
+                ? [
+                    [
+                      "textNumber",
+                      "Business number to text (can be the same)",
+                      "off",
+                    ],
+                    ["serviceArea", "Service area", "off"],
+                    ["primaryService", "Priority service", "off"],
+                  ]
+                : []),
             ].map(([name, label, autoComplete]) => (
               <div className="l-field" key={name}>
                 <label htmlFor={name}>{label}</label>
@@ -115,11 +193,11 @@ export function ContactForm() {
                   type={
                     name === "email"
                       ? "email"
-                      : name === "phone"
+                      : name === "phone" || name === "textNumber"
                         ? "tel"
                         : "text"
                   }
-                  required={!["website", "phone"].includes(name)}
+                  required={name !== "website" && (intake || name !== "phone")}
                   maxLength={name === "website" ? 500 : 254}
                   aria-invalid={!!errors[name]}
                   aria-describedby={errors[name] ? `${name}-error` : undefined}
@@ -132,7 +210,33 @@ export function ContactForm() {
               </div>
             ))}
             <div className="l-field is-wide">
-              <label htmlFor="challenge">What are you thinking about?</label>
+              {intake && (
+                <>
+                  <label className="au-consent">
+                    <input
+                      type="checkbox"
+                      required
+                      name="authorization"
+                      value="yes"
+                      aria-invalid={!!errors.authorization}
+                      aria-describedby={
+                        errors.authorization ? "authorization-error" : undefined
+                      }
+                    />
+                    {testConsent}
+                  </label>
+                  {errors.authorization && (
+                    <p id="authorization-error" className="l-field-error">
+                      {errors.authorization}
+                    </p>
+                  )}
+                </>
+              )}
+              <label htmlFor="challenge">
+                {intake
+                  ? "When should I test? Include hours and any restrictions."
+                  : "What are you thinking about?"}
+              </label>
               <textarea
                 name="challenge"
                 id="challenge"
@@ -164,14 +268,42 @@ export function ContactForm() {
           <p className="l-small l-form-legal">
             We’ll use these details to respond to your message. Please don’t
             include passwords or sensitive customer information.{" "}
-            <a className="l-inline" href="/privacy">
+            <Link className="l-inline" href="/privacy">
               Privacy policy
-            </a>
+            </Link>
             .
           </p>
+          {intake && (
+            <div className="au-draft">
+              <p className="l-small">
+                Save only the business name, website, service area and priority
+                service in this tab. Use a private device.
+              </p>
+              <button type="button" className="au-text" onClick={saveDraft}>
+                Save draft
+              </button>
+              <button
+                type="button"
+                className="au-text"
+                onClick={() => {
+                  clearDraft();
+                  if (draftStatus.current)
+                    draftStatus.current.textContent =
+                      "Saved draft cleared. The current form hasn’t changed.";
+                }}
+              >
+                Clear saved draft
+              </button>
+              <p className="l-small" aria-live="polite" ref={draftStatus} />
+            </div>
+          )}
           <div className="l-form-submit">
             <button type="submit" disabled={busy} className="l-button">
-              {busy ? "Sending…" : "Send your message"}
+              {busy
+                ? "Sending…"
+                : intake
+                  ? "Send Checkup details"
+                  : "Send your message"}
               <ArrowUpRight size={16} aria-hidden="true" />
             </button>
           </div>

@@ -55,7 +55,7 @@ test("audit CTA and project view use consistent event names", async ({
 }) => {
   await page.goto("/");
   await page
-    .getByRole("link", { name: "Work with Aurex", exact: false })
+    .getByRole("link", { name: "$299 Business Checkup", exact: true })
     .first()
     .click();
   await expect
@@ -69,4 +69,66 @@ test("audit CTA and project view use consistent event names", async ({
       (await googleCommands(page)).some(([, n]) => n === "project_view"),
     )
     .toBe(true);
+});
+
+test("opening checkout only measures intent", async ({ page }) => {
+  await page.goto("/business-checkup");
+  const checkout = page
+    .getByRole("link", { name: "Get my $299 Business Checkup" })
+    .first();
+  await checkout.evaluate((el) =>
+    el.addEventListener("click", (e) => e.preventDefault()),
+  );
+  await checkout.click();
+  await expect
+    .poll(
+      async () =>
+        (await googleCommands(page)).filter(
+          ([, name]) => name === "begin_checkout",
+        ).length,
+    )
+    .toBe(1);
+  expect(JSON.stringify(await googleCommands(page))).not.toMatch(
+    /purchase|audit_paid|conversion/,
+  );
+});
+test("intake requires permission, preserves details on failure and cannot record a sale", async ({
+  page,
+}) => {
+  await page.goto("/business-checkup/intake");
+  await expect(page.locator("meta[name=robots]")).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+  await fillContact(page);
+  await page.locator("#serviceArea").fill("Tupelo");
+  await page.locator("#primaryService").fill("Repairs");
+
+  const submit = page.getByRole("button", { name: "Send Checkup details" });
+  await submit.click();
+  await expect(page.locator("#authorization-error")).toBeVisible();
+  await page.getByRole("checkbox").check();
+  await submit.click();
+  await expect(page.locator("#textNumber-error")).toBeVisible();
+  await page.locator("#textNumber").fill("6625550111");
+  let attempts = 0;
+  await page.route("**/api/leads", (route) => {
+    const data = route.request().postDataJSON();
+    expect(data.sourcePage).toBe("/business-checkup/intake");
+    expect(data.textNumber).toBe("6625550111");
+    return ++attempts === 1
+      ? route.fulfill({
+          status: 502,
+          json: { success: false, message: "Unavailable" },
+        })
+      : route.fulfill({ json: { success: true, receipt: "fixture" } });
+  });
+  await submit.click();
+  await expect(page.getByRole("status")).toContainText("Unavailable");
+  await expect(page.locator("#textNumber")).toHaveValue("6625550111");
+  await submit.click();
+  await expect(page.getByRole("status")).toContainText("Details received");
+  expect(JSON.stringify(await googleCommands(page))).not.toMatch(
+    /purchase|audit_paid|conversion|contact_submit|alex@example/,
+  );
 });

@@ -1,3 +1,4 @@
+import { adTerms, creditTerms, rateTerms } from "@/content/audit";
 import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site-config";
@@ -14,7 +15,7 @@ export const metadata = pageMeta(
   "/terms",
 );
 
-const updated = "October 12, 2026";
+const updated = "December 28, 2026";
 const governingLaw = site.legalState
   ? `the State of ${site.legalState}`
   : "the state in which Aurex Business Labs is organized";
@@ -37,8 +38,8 @@ export default function Page() {
           text: "Our content explains methods and examples. It is not legal, tax or financial advice and does not promise business results.",
         },
         {
-          title: "Paid work has its own agreement",
-          text: "Sending a form does not create an engagement. Any paid services are covered by a separate written agreement.",
+          title: "Buying a Business Checkup",
+          text: "The $299 Business Checkup is a one-time purchase through Whop. Further services require a separate agreement.",
         },
       ]}
       related={[
@@ -74,19 +75,21 @@ export default function Page() {
           body: (
             <>
               <p>
-                The website shares information about the Aurex Revenue Capture
-                System, our approach and selected work. Sending a contact
-                message or audit application does not create a client
-                relationship, confirm an appointment or commit either of us to
-                any paid work.
+                The Business Checkup costs $299 once through Whop. It is open to
+                all service businesses without exclusivity. Complete the intake
+                after payment. No refunds once delivered.
               </p>
               <p>
-                The Revenue Leakage Audit is a complimentary diagnostic. There
-                is no obligation to hire Aurex Business Labs, and we may decline
-                an application at our discretion. Any paid services are governed
-                by a separate written agreement signed by both parties. If that
-                agreement conflicts with these terms, the agreement controls for
-                those services.
+                You must have authority to provide written permission for test
+                calls and texts. Calls are unrecorded. In 5 to 7 days you
+                receive a written log, seven grades, a prioritized action plan
+                and a personal video. The optional complimentary 30-minute call
+                covers findings for 20 minutes and a sales pitch for 10.
+              </p>
+              <p>
+                The Aurex Local Growth Engine requires a separate agreement.{" "}
+                {creditTerms} {rateTerms} {adTerms} We serve one full-time
+                roofing client per metro area.
               </p>
             </>
           ),
@@ -219,9 +222,10 @@ export default function Page() {
                 illustrations, motion graphics, design and code, belong to Aurex
                 Business Labs or its licensors and are protected by copyright,
                 trademark and other laws. The Aurex Business Labs name, logo,
-                Aurex Revenue Capture System, Revenue Leakage Audit and related
-                names are our marks. Except for the resource license in section
-                3, nothing in these terms gives you a right to use them.
+                Aurex Revenue Capture System, Business Checkup, Aurex Local
+                Growth Engine and related names are our marks. Except for the
+                resource license in section 3, nothing in these terms gives you
+                a right to use them.
               </p>
               <p>
                 Portfolio images show selected design work. Client names, logos
@@ -281,7 +285,7 @@ export default function Page() {
               <p>
                 Some jurisdictions do not allow certain limitations, so some of
                 these may not apply to you. These limits do not apply to paid
-                services, which are governed by their own written agreement.
+                services.
               </p>
             </>
           ),

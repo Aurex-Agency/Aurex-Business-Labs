@@ -1,3 +1,5 @@
+import { notes } from "@/content/audit";
+import { Note } from "@/components/audit/note";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -16,7 +18,7 @@ import { TableOfContents } from "@/components/learn/toc";
 import { pageMeta, organization } from "@/lib/seo";
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return resources.map((r) => ({ slug: r.slug }));
+  return [...resources, ...notes].map((r) => ({ slug: r.slug }));
 }
 export async function generateMetadata({
   params,
@@ -24,6 +26,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const note = notes.find((n) => n.slug === slug);
+  if (note) return pageMeta(note.title, note.intro, "/resources/" + slug);
   const r = resources.find((r) => r.slug === slug);
   return r ? pageMeta(r.title, r.description, `/resources/${slug}`) : {};
 }
@@ -34,6 +38,8 @@ export default async function ResourcePage({
 }) {
   const { slug } = await params;
   const r = resources.find((r) => r.slug === slug);
+  const note = notes.find((n) => n.slug === slug);
+  if (note) return <Note note={note} />;
   if (!r) notFound();
   const contents = [
     ...r.steps.map((s, i) => ({ id: `step-${i}`, text: s.title })),

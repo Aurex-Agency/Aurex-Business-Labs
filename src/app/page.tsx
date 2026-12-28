@@ -1,27 +1,23 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, ArrowRight } from "lucide-react";
+import { ArrowRight, PhoneCall, ClipboardCheck, Video } from "lucide-react";
+import { Shell, Schema } from "@/components/authority/shared";
+import {
+  Journey,
+  CallSplit,
+  Proof,
+  Pricing,
+  Portrait,
+  Notes,
+  Questions,
+  SampleLink,
+  Close,
+} from "@/components/audit/sections";
+import { AuditLink } from "@/components/audit/controls";
+import { audit } from "@/content/audit";
 import { site } from "@/lib/site-config";
 import { organization, pageMeta } from "@/lib/seo";
-import { Shell, Schema } from "@/components/authority/shared";
-import { LightField } from "@/components/landing/light-field";
-import { JourneyLine } from "@/components/learn/journey-line";
-import { TradeTicker } from "@/components/learn/trade-ticker";
-import { PerspectiveHeading } from "@/components/learn/lit-words";
-import {
-  FieldIllustration,
-  StartingPoint,
-  SystemStory,
-} from "@/components/learn/field-guide";
-import {
-  ResourceGrid,
-  GuideList,
-  LearningCTA,
-} from "@/components/learn/shared";
-export const metadata = pageMeta(
-  "Aurex Business Labs | A Field Guide to Contractor Growth",
-  "Free guides, practical tools, and customer acquisition systems for residential contractors. Understand the journey from first inquiry to the next booked job.",
-  "/",
-);
+export const metadata = pageMeta(site.title, site.companyDescription, "/");
 export default function Home() {
   return (
     <Shell>
@@ -30,148 +26,103 @@ export default function Home() {
           organization,
           {
             "@type": "WebSite",
-            "@id": `${site.url}/#website`,
+            "@id": site.url + "/#website",
             url: site.url,
-            name: site.brandName,
-            publisher: { "@id": `${site.url}/#organization` },
+            name: site.name,
+            publisher: { "@id": organization["@id"] },
           },
         ]}
       />
-      <div className="f-journey-root">
-        <JourneyLine />
-        <section className="f-hero">
-          <LightField />
-          <div className="l-wrap f-hero-grid">
-            <div className="f-hero-copy">
-              <p className="l-eyebrow">
-                <span className="l-dot" aria-hidden="true" /> A field guide for
-                residential contractors
-              </p>
+      <div className="au">
+        <section className="cover">
+          <Portrait />
+          <div className="au-wrap">
+            <div className="au-copy">
+              <p className="au-label">For service businesses</p>
               <h1>
-                Good work deserves{" "}
+                What happens
+                <br />
+                when I call
+                <br />
                 <em>
-                  a better system.
-                  <svg
-                    className="f-underline"
-                    viewBox="0 0 300 20"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 13C70 5 170 3 297 9" pathLength={1} />
+                  your business?
+                  <svg viewBox="0 0 530 23" aria-hidden="true">
+                    <path
+                      fill="currentColor"
+                      d="M2 17Q177 -8 450 7L527 15 466 13 506 18Q214 6 9 23Z"
+                    />
                   </svg>
                 </em>
               </h1>
-              <p className="f-hero-deck">
-                You know your trade. Get to know the journey around it, from the
-                first inquiry to the next booked job.
+              <p className="au-intro">
+                I’m <strong>Kalob Adair</strong>, owner of Aurex Business Labs.
+                With your permission, I’ll call and text like a customer, show
+                you where jobs slip away and tell you what I’d fix first.
               </p>
-              <div className="l-actions">
-                <Link className="l-button" href="/resources">
-                  Explore free resources <ArrowUpRight size={18} />
-                </Link>
-                <Link className="l-text-link" href="/start-here">
-                  Start here <ArrowRight size={17} />
-                </Link>
+              <div className="au-actions">
+                <AuditLink checkout />
+                <SampleLink />
               </div>
-              <p className="f-hero-note">
-                Practical tools. Useful ideas. Yours to put to work.
-              </p>
-            </div>
-            <FieldIllustration />
-          </div>
-          <div className="l-wrap f-hero-bottom">
-            <span>The business behind the good work</span>
-            <a href="#explore">
-              Find your next step
-              <span className="f-scroll-cue" aria-hidden="true">
-                <ArrowDown size={15} />
-              </span>
-            </a>
-            <span>Aurex field guide / 01</span>
-          </div>
-        </section>
-        <TradeTicker />
-        <StartingPoint />
-        <section className="f-library is-paper" data-journey="">
-          <div className="l-wrap">
-            <div className="l-section-head" data-reveal>
-              <div>
-                <p className="l-eyebrow">01 / The working library</p>
-                <h2>
-                  Less guesswork. <em>More getting somewhere.</em>
-                </h2>
-              </div>
-              <div>
-                <p>
-                  Useful on Monday morning. Free tools to open, adapt, and use
-                  with your team.
-                </p>
-                <Link className="l-text-link" href="/resources">
-                  Browse the library <ArrowRight size={18} />
-                </Link>
-              </div>
-            </div>
-            <ResourceGrid />
-            <div className="f-library-foot">
-              <span>Built to be used, not just read.</span>
-              <span>No sign-up. No gate. Get to work.</span>
+              <small>
+                One-time payment via Whop · No refunds once delivered
+              </small>
             </div>
           </div>
         </section>
-        <SystemStory />
-        <section className="f-perspective" data-journey="">
-          <div className="l-wrap">
-            <div className="f-perspective-top" data-reveal="fade">
-              <p className="l-eyebrow">Our point of view</p>
-              <span>A note from Aurex Business Labs</span>
-            </div>
-            <PerspectiveHeading />
-            <div className="f-perspective-bottom" data-stagger>
-              <div className="f-margin-note">
-                <span aria-hidden="true">↳</span>
-                <p>
-                  The handoff matters
-                  <br />
-                  as much as the hello.
-                </p>
-              </div>
-              <div className="f-perspective-copy">
-                <p>
-                  Which inquiries became conversations? Which estimates need
-                  attention? What happened after the work was done?
-                </p>
-                <p>
-                  We connect marketing to the day-to-day work of running a
-                  contracting business. Clear definitions. Useful processes.
-                  Evidence you can follow.
-                </p>
-                <Link className="l-text-link" href="/about">
-                  Get to know Aurex <ArrowUpRight size={17} />
-                </Link>
-              </div>
-            </div>
+        <div className="benefits">
+          <div className="au-wrap">
+            <span>
+              <PhoneCall />
+              Real calls and texts
+            </span>
+            <span>
+              <ClipboardCheck />
+              Seven grades and a plan
+            </span>
+            <span>
+              <Video />
+              Video breakdown in 5 to 7 days
+            </span>
+          </div>
+        </div>
+        <Journey />
+        <section className="au-wrap au-section au-story">
+          <div className="au-speaking">
+            <Image
+              src="/brand/kalob-speaking.webp"
+              fill
+              alt="Kalob Adair speaking at a local event"
+              sizes="(max-width:760px) 180vw, 80vw"
+            />
+          </div>
+          <div>
+            <p className="au-label">Meet the owner</p>
+            <h2>
+              If you call Aurex, <em>you get me.</em>
+            </h2>
+            <p>
+              I want to know what it’s like to hire you. Can I figure out what
+              you offer? If I reschedule, will I still get a reminder for the
+              old appointment? If something goes wrong, who takes care of me?
+            </p>
+            <p>
+              That’s why I built the {audit.name}. Roofing is where I can show
+              you the numbers. If you run a plumbing company, a cleaning service
+              or any business that takes inquiries, I’ll test the way your
+              customers reach you, too.
+            </p>
+            <Link className="au-text" href="/about">
+              More about me <ArrowRight size={17} />
+            </Link>
           </div>
         </section>
-        <section className="f-notebook" data-journey="">
-          <div className="l-wrap">
-            <div className="l-section-head" data-reveal>
-              <div>
-                <p className="l-eyebrow">03 / From the notebook</p>
-                <h2>
-                  Worth a <em>closer look.</em>
-                </h2>
-              </div>
-              <div>
-                <Link className="l-text-link" href="/insights">
-                  All insights <ArrowRight size={17} />
-                </Link>
-              </div>
-            </div>
-            <GuideList />
-          </div>
-        </section>
+        <Proof />
+        <Pricing />
+        <CallSplit />
+        <Notes />
+        <Questions />
+        <Close />
       </div>
-      <LearningCTA />
     </Shell>
   );
 }

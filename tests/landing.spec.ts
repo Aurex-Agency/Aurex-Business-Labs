@@ -4,7 +4,7 @@ import { blockGoogleTracking } from "./analytics-helpers";
 import { fillContact, submitContact } from "./form-helpers";
 test.beforeEach(async ({ page }) => blockGoogleTracking(page));
 for (const path of publicRoutes)
-  test(`route ${path}: content, schema and contractor positioning without pricing`, async ({
+  test(`route ${path}: content, schema and public pricing guardrails`, async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -26,6 +26,7 @@ for (const path of publicRoutes)
     expect(await page.content()).not.toMatch(
       /\$17,000|\$8,000|45-Day Core Launch|two new implementation|Great presence\./,
     );
+    expect(await page.content()).not.toMatch(/roofer[ -]checkup/i);
     expect(errors).toEqual([]);
   });
 test("all internal links resolve", async ({ page, request }) => {
@@ -46,7 +47,12 @@ test("legacy routes redirect without losing campaign parameters", async ({
   for (const [from, to] of [
     ["/approach", "/revenue-capture-system"],
     ["/revenue-website", "/revenue-capture-system"],
-    ["/revenue-website/thank-you", "/apply"],
+    ["/revenue-website/thank-you", "/business-checkup"],
+    ["/apply", "/business-checkup"],
+    ["/roofer-checkup", "/business-checkup"],
+    ["/roofer-checkup/sample", "/business-checkup/sample"],
+    ["/roofer-checkup/intake", "/business-checkup/intake"],
+    ["/marketing-audit", "/business-checkup"],
   ]) {
     const r = await request.get(`${from}?utm_source=fixture`, {
       maxRedirects: 0,
@@ -61,9 +67,9 @@ test("desktop navigation, project journey and mobile dialog keyboard control", a
   await page.goto("/");
   await page
     .getByRole("navigation", { name: "Main navigation", exact: true })
-    .getByRole("link", { name: "Start here", exact: true })
+    .getByRole("link", { name: "Meet Kalob", exact: true })
     .click();
-  await expect(page).toHaveURL(/\/start-here$/);
+  await expect(page).toHaveURL(/\/about$/);
   await page.goto("/work");
   await expect(page).toHaveURL(/\/work$/);
   await page.getByRole("link", { name: /Norton Equipment Co/ }).click();
@@ -80,7 +86,7 @@ test("desktop navigation, project journey and mobile dialog keyboard control", a
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page
     .getByRole("navigation", { name: "Mobile navigation" })
-    .getByRole("link", { name: /About/ })
+    .getByRole("link", { name: /Meet Kalob/ })
     .click();
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -135,9 +141,7 @@ test("production without delivery configuration fails closed", async ({
   });
   expect(r.status()).toBe(503);
 });
-test("feeds keep contractor positioning without prices", async ({
-  request,
-}) => {
+test("feeds exclude retired offers", async ({ request }) => {
   for (const p of [
     "/sitemap.xml",
     "/llms.txt",
@@ -166,110 +170,176 @@ for (const width of [375, 768, 1440])
       ).toBe(true);
     }
   });
-test("journey chapters change scenes, support direct navigation and respect reduced motion", async ({
+test("audit is the only checkout and uses a fresh Whop session", async ({
   page,
 }) => {
   await page.goto("/");
-  const replay = page.getByRole("button", {
-    name: "Replay customer journey animation",
-  });
-  await expect(replay).toBeDisabled();
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(replay).toBeEnabled();
-  await replay.click();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  const navigation = page.getByRole("navigation", {
-    name: "Explore the customer journey",
-  });
-  for (const [name, scene] of [
-    ["Capture", ".f-capture-record"],
-    ["Convert", ".f-calendar"],
-    ["Recover", ".l-message-scene"],
-    ["Compound", ".l-compound-scene"],
-  ]) {
-    await navigation.getByRole("link", { name: new RegExp(name) }).click();
-    await expect(
-      navigation.getByRole("link", { name: new RegExp(name) }),
-    ).toHaveAttribute("aria-current", "step");
-    await expect(page.locator(`.f-scene-content ${scene}`)).toBeVisible();
-  }
-  await page.locator("#story-convert").scrollIntoViewIfNeeded();
-  await expect(page.locator(".f-scene-content .f-calendar")).toBeVisible();
-  await page.setViewportSize({ width: 375, height: 812 });
-  await expect(page.locator(".f-story-visual")).toBeHidden();
-  for (const chapter of await page.locator(".f-chapter").all()) {
-    await chapter.scrollIntoViewIfNeeded();
-    await expect(chapter.locator(".f-mobile-scene")).toBeVisible();
-  }
-});
-
-test("starting point recommends a relevant ungated resource", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const question = page.getByRole("button", {
-    name: /Why have estimates gone quiet/,
-  });
-  await question.focus();
-  await page.keyboard.press("Enter");
-  await expect(question).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".f-start-answer")).toContainText(
-    "Start with Recover",
-  );
-  await page.locator(".f-start-answer").getByRole("link").click();
-  await expect(page).toHaveURL(/resources\/estimate-follow-up-playbook$/);
-});
-
-test("homepage teaches the contractor framework and keeps a secondary audit path without pricing", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await expect(
-    page.getByText("02 / The Aurex Revenue Capture System", { exact: true }),
-  ).toBeVisible();
-  for (const name of ["Capture", "Convert", "Recover", "Compound"])
-    await expect(
-      page.locator(".f-chapter .l-eyebrow").filter({ hasText: name }),
-    ).toBeVisible();
   await page
-    .getByRole("navigation", { name: "Main navigation", exact: true })
-    .getByRole("link", { name: "Work with Aurex", exact: false })
+    .locator("header")
+    .getByRole("link", { name: "$299 Business Checkup" })
     .click();
-  await expect(page).toHaveURL(/\/apply$/);
-  await expect(page.locator('[name="investmentReady"]')).toHaveCount(0);
-  await expect(page.locator('[name="smsConsent"]')).not.toBeChecked();
-  await page
-    .getByRole("button", { name: "Request My Revenue Leakage Audit" })
-    .click();
-  await expect(page.locator("#firstName")).toBeFocused();
-  for (const [id, value] of Object.entries({
-    firstName: "Alex",
-    lastName: "Example",
-    email: "alex@example.com",
-    businessName: "Example Roofing",
-    role: "Owner",
-    primaryService: "Roof replacement",
-    bottleneck: "Estimates need better follow-up",
-  }))
-    await page.locator(`#${id}`).fill(value);
-  for (const [id, value] of Object.entries({
-    trade: "Roofing",
-    monthlyLeads: "20 to 50",
-    hasStaff: "Yes",
-    capacity: "Yes",
-    tracksSales: "Partially",
-    caseStudyInterest: "Maybe",
-  }))
-    await page.locator(`#${id}`).selectOption(value);
-  await page.route("**/api/leads", (route) => {
-    const data = route.request().postDataJSON();
-    expect(data.sourcePage).toBe("/apply");
-    expect(data.investmentReady).toBeUndefined();
-    expect(data.smsConsent).toBe(false);
-    return route.fulfill({ json: { success: true, receipt: "audit-fixture" } });
+  await expect(page).toHaveURL(/business-checkup$/);
+  const links = page.getByRole("link", {
+    name: "Get my $299 Business Checkup",
   });
-  await page
-    .getByRole("button", { name: "Request My Revenue Leakage Audit" })
-    .click();
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all())
+    await expect(link).toHaveAttribute(
+      "href",
+      "https://whop.com/checkout/plan_uid6VpzUqBsdG/",
+    );
   await expect(page.locator("form")).toHaveCount(0);
+  await page.getByRole("link", { name: "View sample report" }).first().click();
+  await expect(page.locator(".report section")).toHaveCount(5);
+  await expect(page.locator(".grade-index a")).toHaveCount(7);
+  await expect(page.locator(".log-row")).toHaveCount(8);
+  await page.getByRole("link", { name: "Campaigns", exact: true }).click();
+  await expect(page.locator("#campaigns .grade-row")).toHaveCount(3);
+});
+test("service businesses get the direct checkout, correct setup credit and optional sales call", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".cover .au-btn")).toHaveAttribute(
+    "href",
+    "https://whop.com/checkout/plan_uid6VpzUqBsdG/",
+  );
+  for (const copy of [
+    "For service businesses",
+    "First 20 minutes",
+    "Last 10 minutes",
+    "$500K+",
+    "$1.2M+",
+    "Since May 2026",
+    "client revenue generated",
+    "Local Visibility Engine",
+    "I also ran paid ads",
+    "75 signups and 66 inspections",
+    "aren’t typical",
+  ])
+    await expect(page.locator("main")).toContainText(copy);
+  await page.goto("/local-growth-engine");
+  for (const copy of [
+    "$2,500",
+    "$300",
+    "$2,200",
+    "$1,500/month",
+    "90-day minimum",
+    "$2,000 to $3,500/month",
+    "one roofer per metro",
+    "additional $1,000/month",
+    "win-back campaigns",
+    "video sales letters",
+    "patient follow-up",
+  ])
+    await expect(page.locator("main")).toContainText(copy);
+  await expect(page.locator('a[href*="whop.com"]')).toHaveCount(0);
+});
+for (const width of [375, 768, 1440])
+  test(
+    "video dialog is optional, captioned and pauses on escape at " + width,
+    async ({ page }) => {
+      await page.goto("/");
+      await page.setViewportSize({ width, height: 950 });
+      const play = page.getByRole("button", { name: /Play Kalob/ });
+      await play.click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await expect(page.locator("video track")).toHaveAttribute(
+        "kind",
+        "captions",
+      );
+      await page.keyboard.press("Escape");
+      await expect(play).toBeFocused();
+      await expect(page.locator("video")).toHaveJSProperty("paused", true);
+    },
+  );
+test("field notes link to related services", async ({ page }) => {
+  await page.goto("/resources");
+  await page.getByText("What belongs in an AI brain?").click();
+  await page.getByRole("link", { name: /Explore Business Checkup/ }).click();
+  await expect(page).toHaveURL(/business-checkup$/);
+});
+test("buyers can restore business details without saving contact or permission", async ({
+  page,
+}) => {
+  await page.goto("/business-checkup/intake");
+  await fillContact(page);
+  await page.locator("#serviceArea").fill("Tupelo");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByText(/Saved. Return/)).toBeVisible();
+  await page.reload();
+  await expect(page.locator("#serviceArea")).toHaveValue("Tupelo");
+  await expect(page.locator("#email")).toHaveValue("");
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await page.getByRole("button", { name: "Clear saved draft" }).click();
+  await page.reload();
+  await expect(page.locator("#serviceArea")).toHaveValue("");
+});
+test("search summaries identify Kalob, the audit and service pages without intake", async ({
+  page,
+  request,
+}) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).not.toContain("/intake");
+  expect(sitemap).not.toContain("/roofer-checkup");
+  const summary = await (await request.get("/llms.txt")).text();
+  expect(summary).toContain("$299 Business Checkup");
+  expect(summary).not.toMatch(/roofer[ -]checkup/i);
+  for (const path of [
+    "/business-checkup",
+    "/local-growth-engine",
+    "/business-checkup/sample",
+  ])
+    expect(sitemap).toContain(path);
+  expect(await (await request.get("/rss.xml")).text()).toContain(
+    "/resources/local-search-test",
+  );
+  await page.goto("/business-checkup");
+  const graph = JSON.parse(
+    await page
+      .locator('script[type="application/ld+json"]')
+      .first()
+      .innerText(),
+  )["@graph"];
+  expect(graph[0].founder.name).toBe("Kalob Adair");
+  expect(graph[1].name).toBe("Business Checkup");
+  expect(graph[1].offers.price).toBe(299);
+  expect(
+    (await request.get("/opengraph-image")).headers()["content-type"],
+  ).toBe("image/png");
+});
+
+test("Growth Engine examples switch by keyboard and show the handoff to staff", async ({
+  page,
+}) => {
+  await page.goto("/local-growth-engine");
+  await expect(page.locator("#example-roofing")).toBeVisible();
+  await page.getByText("Dental", { exact: true }).click();
+  await expect(page.locator("#example-dental")).toBeVisible();
+  await expect(page.locator("#example-roofing")).toBeHidden();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#example-hvac")).toBeVisible();
+  await expect(page.locator(".gx-stage")).toHaveCount(6);
+  await page.locator(".gx-stage summary").first().click();
+  await expect(page.locator(".gx-stage details p").first()).toBeVisible();
+  await page.getByRole("link", { name: "View pricing" }).click();
+  await expect(page.locator("#pricing")).toBeInViewport();
+});
+test("Ad management is separate in the public terms, Checkup and search summaries", async ({
+  request,
+}) => {
+  for (const path of [
+    "/",
+    "/terms",
+    "/business-checkup",
+    "/local-growth-engine",
+    "/llms.txt",
+  ]) {
+    const body = await (await request.get(path)).text();
+    expect(body).toContain(
+      "Paid ad management is optional and costs an additional $1,000/month.",
+    );
+    expect(body).not.toMatch(/standardized paid ads|\$300K\+/i);
+  }
 });

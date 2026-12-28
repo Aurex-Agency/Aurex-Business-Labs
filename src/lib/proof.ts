@@ -28,24 +28,43 @@ export type ProofRecord = {
   publishedAt?: string;
   updatedAt?: string;
 };
-export function publishableProof(record: ProofRecord) {
+export function publishableProof(
+  record: Pick<ProofRecord, "verificationStatus" | "permissionToPublish">,
+) {
   return record.verificationStatus === "verified" && record.permissionToPublish;
 }
-export const roofingProof: ProofRecord = {
+export const roofingProof: ProofRecord & { giveaway: string } = {
   id: "roofing-revenue-system",
-  clientDisplayName: "North Mississippi roofing company",
+  clientDisplayName: "roofing company",
   anonymized: true,
   trade: "Roofing",
-  location: "North Mississippi",
-  workPerformed: [],
-  results: [{ amount: 320000, currency: "USD", label: "over four months" }],
+  location: "Withheld",
+  workPerformed: [
+    "GoHighLevel CRM",
+    "website",
+    "organic search content system",
+  ],
+  results: [{ amount: 500000, currency: "USD", label: "$500K+" }],
   resultType: "tracked revenue",
   attributionStatus: "tracked",
+  giveaway:
+    "A separate $250 Facebook roof giveaway brought in 75 signups and 66 inspections in 3 days.",
   screenshots: [],
-  permissionToPublish: false,
-  verificationStatus: "pending",
+  permissionToPublish: true,
+  verificationStatus: "verified",
   methodologyNotes:
-    "Exact dates, source records, scope and client publication permission must be reconciled before publishing results.",
+    "Tracked revenue is the amount recorded in the system. It doesn’t tell us how much cash was collected or how much the marketing alone caused.",
   disclaimer:
-    "Tracked revenue does not prove sole causation. Results vary. Past performance does not guarantee future results.",
+    "These are unusual results from one roofing client. They aren’t typical or what the $299 Business Checkup delivers.",
 };
+
+// This aggregate and the roofing case have different scopes. Never sum them.
+export const clientRevenue = {
+  label: "$1.2M+",
+  since: "May 2026",
+  metric: "in client revenue generated",
+  verificationStatus: "verified",
+  permissionToPublish: true,
+  disclaimer:
+    "This is a total across clients. Individual results vary. It’s not a forecast or an outcome of the $299 Business Checkup.",
+} as const;

@@ -269,6 +269,39 @@ try {
     (await POST(request({ ...contact, challenge: "" }))).status,
     400,
   );
+  const intake = {
+    ...contact,
+    sourcePage: "/business-checkup/intake",
+    phone: "6625550110",
+    serviceArea: "Tupelo",
+    primaryService: "Repair",
+    authorization: "yes",
+    textNumber: "(662) 555-0112",
+  };
+  assert.equal(
+    (await POST(request({ ...intake, authorization: undefined }))).status,
+    400,
+  );
+  assert.equal(
+    (await POST(request({ ...intake, textNumber: "" }))).status,
+    400,
+  );
+  assert.equal((await POST(request(intake))).status, 200);
+  assert.equal(JSON.parse(forwarded.body).textNumber, "6625550112");
+  assert.match(
+    JSON.parse(forwarded.body).permissionText,
+    /unrecorded test calls/,
+  );
+  assert.equal(
+    JSON.parse(forwarded.body).sourcePage,
+    "/business-checkup/intake",
+  );
+  const legacyIntake = { ...intake, sourcePage: "/roofer-checkup/intake" };
+  assert.equal((await POST(request(legacyIntake))).status, 200);
+  assert.equal(
+    JSON.parse(forwarded.body).sourcePage,
+    "/business-checkup/intake",
+  );
   const audit = {
     ...minimal,
     sourcePage: "/apply",

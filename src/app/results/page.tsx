@@ -16,7 +16,7 @@ import {
 } from "@/components/authority/shared";
 
 export const metadata = pageMeta(
-  "Contractor Marketing Results and Case Studies",
+  "Service Business Results and Roofing Case Study",
   "How Aurex measures appointments, sold jobs, recovered opportunities and collected revenue, with clear attribution standards.",
   "/results",
 );
@@ -41,7 +41,7 @@ export default function Page() {
         description="Evidence matters most when you can see what was measured, how it was attributed, and what remains unknown."
       />
       {publishableProof(roofingProof) ? (
-        <Section title="The roofing revenue system" light>
+        <Section title="Client revenue and a roofing case study" light>
           <ProofCard />
           <ProofMedia />
         </Section>

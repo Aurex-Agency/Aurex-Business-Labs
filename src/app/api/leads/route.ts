@@ -73,6 +73,9 @@ export async function POST(request: NextRequest) {
       "monthlyLeads",
       "marketingSpend",
       "primaryService",
+      "serviceArea",
+      "textNumber",
+      "authorization",
       "jobValue",
       "bottleneck",
       "hasStaff",
@@ -85,7 +88,13 @@ export async function POST(request: NextRequest) {
       "staff",
     ]);
     const issues = result.error.issues.flatMap((issue) =>
-      issue.code === "invalid_union" ? issue.errors.flat() : [issue],
+      issue.code === "invalid_union"
+        ? issue.errors
+            .filter(
+              (group) => !group.some((error) => error.path[0] === "sourcePage"),
+            )
+            .flat()
+        : [issue],
     );
     const fieldErrors = Object.fromEntries(
       issues

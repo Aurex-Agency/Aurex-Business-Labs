@@ -4,7 +4,7 @@ import { publicRoutes } from "../src/lib/site-config";
 import { blockGoogleTracking } from "./analytics-helpers";
 const tags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 test.beforeEach(async ({ page }) => blockGoogleTracking(page));
-for (const path of publicRoutes)
+for (const path of [...publicRoutes, "/business-checkup/intake"])
   test(`@a11y ${path}`, async ({ page }) => {
     await page.goto(path);
     expect(
@@ -35,29 +35,21 @@ test("@a11y mobile menu, error associations and skip navigation", async ({
   ).toEqual([]);
 });
 
-test("@a11y audit errors and form associations", async ({ page }) => {
+test("@a11y mobile audit questions", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/apply");
-  await page
-    .getByRole("button", { name: "Request My Revenue Leakage Audit" })
-    .click();
-  await expect(page.locator("#firstName")).toHaveAttribute(
-    "aria-describedby",
-    "firstName-error",
-  );
+  await page.goto("/business-checkup");
+  await page.getByText("Who is the Business Checkup for?").click();
+  await expect(page.getByText(/open to any service business/)).toBeVisible();
   expect(
     (await new AxeBuilder({ page }).withTags(tags).analyze()).violations,
   ).toEqual([]);
 });
-
 for (const path of ["/", "/resources"]) {
-  test(`@a11y mobile field guide ${path}`, async ({ page }) => {
+  test(`@a11y mobile pages ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(path);
     if (path === "/")
-      await page
-        .getByRole("button", { name: /Why have estimates gone quiet/ })
-        .click();
+      await page.getByText("When will I get my results?").click();
     expect(
       (await new AxeBuilder({ page }).withTags(tags).analyze()).violations,
     ).toEqual([]);

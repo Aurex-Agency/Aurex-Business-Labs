@@ -17,7 +17,7 @@ export default function System() {
       <Schema
         data={{
           "@type": "Service",
-          name: site.flagshipService,
+          name: "Aurex Revenue Capture System",
           description: site.companyDescription,
           provider: organization,
           areaServed: site.serviceArea,
@@ -113,18 +113,21 @@ export default function System() {
             </div>
             <div>
               <p>
-                Aurex helps established residential contractors build and
-                operate the campaigns, follow-up, recovery, and reporting around
-                this journey. Your team brings the service expertise, live
-                conversations, estimating, and fulfillment.
+                With the Aurex Local Growth Engine, I connect your landing pages
+                and videos to scheduling, service updates, patient or customer
+                follow-up and win-back campaigns. Your team can spend more time
+                helping people choose the right service and resolving problems.
               </p>
               <p>
-                The Revenue Leakage Audit maps your current process and
-                identifies the handoffs that need attention.
+                The $299 Business Checkup tests your calls, texts and follow-up
+                from a customer’s perspective.
               </p>
               <div className="l-stack-links">
-                <Link className="l-text-link" href="/apply">
-                  Learn about working with Aurex <ArrowUpRight size={16} />
+                <Link className="l-text-link" href="/business-checkup">
+                  Explore the Checkup <ArrowUpRight size={16} />
+                </Link>
+                <Link className="l-text-link" href="/local-growth-engine">
+                  Explore the Growth Engine <ArrowUpRight size={16} />
                 </Link>
               </div>
             </div>

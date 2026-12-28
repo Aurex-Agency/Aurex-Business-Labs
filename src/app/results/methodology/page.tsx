@@ -25,6 +25,15 @@ export default function Page() {
       <Section title="The terms we use" light>
         <div className="l-grid-3">
           <article className="l-card">
+            <h3>Client revenue generated</h3>
+            <p>
+              The all-client figure covers revenue generated for businesses
+              since May 2026. It isn’t Aurex’s fees or a typical client result.
+              The anonymous roofing case is a separate view of one account.
+              Don’t add the two figures together.
+            </p>
+          </article>
+          <article className="l-card">
             <h3>Tracked revenue</h3>
             <p>
               Revenue tied to a lead, opportunity, or customer visible in the

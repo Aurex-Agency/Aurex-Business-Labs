@@ -31,6 +31,37 @@ const config: NextConfig = {
     // Config redirects preserve campaign parameters before the landing page loads.
     return [
       {
+        source: "/roofer-checkup/:path*",
+        destination: "/business-checkup/:path*",
+        statusCode: 301,
+      },
+      {
+        source: "/marketing-audit/:path*",
+        destination: "/business-checkup/:path*",
+        statusCode: 301,
+      },
+      {
+        source: "/local-visibility-engine",
+        destination: "/local-growth-engine",
+        statusCode: 301,
+      },
+      {
+        source: "/ads-and-campaigns",
+        destination: "/local-growth-engine",
+        statusCode: 301,
+      },
+      {
+        source: "/ai-brain-builds",
+        destination: "/resources/what-goes-in-an-ai-brain",
+        statusCode: 301,
+      },
+      { source: "/call", destination: "/business-checkup", statusCode: 301 },
+      {
+        source: "/apply",
+        destination: "/business-checkup",
+        statusCode: 301,
+      },
+      {
         source: "/approach",
         destination: "/revenue-capture-system",
         statusCode: 301,
@@ -52,7 +83,7 @@ const config: NextConfig = {
       },
       {
         source: "/revenue-website/thank-you",
-        destination: "/apply",
+        destination: "/business-checkup",
         statusCode: 301,
       },
     ];

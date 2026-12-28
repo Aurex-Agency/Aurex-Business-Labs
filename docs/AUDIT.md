@@ -1,0 +1,29 @@
+# Business Checkup
+
+Kalob Adair handles client conversations. Any service business can buy the $299 Business Checkup. It is the only online offer and has a one-time charge. Use the Whop plan URL in `src/content/audit.ts` with no session query. Verify its name, amount and one-time terms in a fresh browser before launch. Checkout opens on Whop. The checkout click is measured as `begin_checkout` only.
+
+## Fulfillment
+
+1. Check the paid order in Whop. Use Whop's receipt and send buyers the [intake link](https://aurexbusinesslab.com/business-checkup/intake) after launch. The website cannot configure the Whop receipt.
+2. The noindex intake posts to `/api/leads` using the existing server-only `GHL_WEBHOOK_URL`. Route submissions with sourcePage `/business-checkup/intake` separately from sales inquiries. Update any existing GHL filters for this new path before launch. Old intake links redirect and older form submissions use the new sourcePage. Anyone can open this blank form. Match the email to the purchase and confirm authorization directly before work. Failed submissions retain answers on the page. An optional tab-scoped draft saves only business name, website, service area and priority service. Reconfirm permission each time. No customer records are served from this URL.
+3. Agree on restrictions, scope, delivery timing and test channels with the buyer. Avoid recordings, bookings and dispatches. Flag test inquiries for cleanup. Deliver a written call and text log, seven grades, a prioritized plan and a personal video privately in 5 to 7 days. The complimentary call after delivery is optional. Spend the first 20 minutes on findings and the last 10 pitching the package. No refunds once delivered.
+4. For cancellations, disputes, refunds and unexpected totals, check Whop and reconcile the task manually. Pause the plan in Whop if needed.
+
+## Implementation
+
+The Aurex Local Growth Engine has a $2,500 one-time Setup. The Checkup earns a fixed $300 credit when the client moves forward within 30 days, leaving $2,200 for Setup. The first 90 days cost $1,500/month with a 90-day minimum. Month 4 onward is $2,000 to $3,500/month. Core work connects landing pages, video sales letters, scheduling, service updates, customer and patient follow-up, and win-back campaigns with GoHighLevel. Paid ad management is optional at an additional $1,000/month. Custom on-site video shoots are excluded. One full-time roofer per metro. No Checkup exclusivity.
+
+## Optional signed payment handoff
+
+Configure the server variables in `.env.example` only on the intended environment. Use a separate HTTPS workflow for `GHL_AUDIT_WEBHOOK_URL`. The workflow must upsert by the Whop payment ID in `receipt`, persist that key across workers and retries, and create a single task per paid order. Acknowledge only after durable receipt. The website sends an Idempotency-Key header and coalesces repeats for one hour per worker. Count purchases in Whop or by distinct reconciled payment ID.
+
+Subscribe the account in `WHOP_ACCOUNT_ID` to Whop v1 `payment.succeeded` at `/api/whop`. Store the raw endpoint signing key in `WHOP_WEBHOOK_SECRET`. Test the dated payload against a sandbox transaction before enabling. The handler verifies the raw request via the Whop SDK, account, paid status, single plan, quantity and $299 USD subtotal and total. Only event, source page, receipt, buyer email, amount, currency and intake path go to the workflow.
+
+A 204 indicates delivery or an unrelated event. A 401 indicates failed verification. Review 400 and 422 for unexpected payloads, including differences due to taxes or discounts. A 502 or 503 requires checking delivery or configuration. Monitor failed deliveries and replay the original event through Whop after fixing the workflow. Reconcile paid orders against tasks, including after outages. Do not collect another payment.
+
+## Review before launch
+
+- Confirm that Whop displays the new offer name and routes paid buyers to the worksheet.
+- Confirm the sample scoring rubric, three priorities, turnaround, cancellations and refund policy. Check contact details, rights for photos, clip and fonts, legal pages, and active campaign links.
+- Verify the payment receipt, one task per payment, intake routing, failures and retries in staging. Automated tests use synthetic events and mocked delivery only.
+- Record search and conversion baselines. Submit the sitemap to Search Console after launch, check canonical URLs and redirects, and monitor branded searches and relevant service queries. Review search summaries against the actual pages. Search placement and AI summaries are outside the site's control.

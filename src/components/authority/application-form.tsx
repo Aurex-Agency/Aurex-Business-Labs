@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { auditSchema } from "@/lib/lead-schema";
 import { captureAttribution } from "@/lib/attribution";
@@ -300,13 +301,13 @@ export function ApplicationForm({
           <p className="l-small l-form-legal">
             By submitting, you ask Aurex Business Labs to respond to this
             application. Read our{" "}
-            <a className="l-inline" href="/privacy">
+            <Link className="l-inline" href="/privacy">
               Privacy policy
-            </a>{" "}
+            </Link>{" "}
             and{" "}
-            <a className="l-inline" href="/terms">
+            <Link className="l-inline" href="/terms">
               Terms
-            </a>
+            </Link>
             . Do not send passwords, payment details or homeowner records.
           </p>
           <div className="l-form-submit">

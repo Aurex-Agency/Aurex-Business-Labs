@@ -34,7 +34,7 @@ export const organization = {
   name: site.brandName,
   url: site.url,
   description: site.companyDescription,
-  logo: `${site.url}/brand/aurex-mark.png`,
+  logo: `${site.url}/brand/aurex.svg`,
   areaServed: site.serviceArea,
   ...(site.legalName && { legalName: site.legalName }),
   ...(site.email && { email: site.email }),
@@ -43,7 +43,14 @@ export const organization = {
   ...(site.foundedYear && { foundingDate: site.foundedYear }),
   ...(site.socialProfiles.length && { sameAs: site.socialProfiles }),
   ...(site.founderName && {
-    founder: { "@type": "Person", name: site.founderName },
+    founder: {
+      "@type": "Person",
+      "@id": site.url + "/about#kalob",
+      name: site.founderName,
+      url: site.url + "/about",
+      jobTitle: "Owner",
+      image: site.url + site.founderPhoto,
+    },
   }),
 };
 export function breadcrumbs(items: { name: string; path: string }[]) {
