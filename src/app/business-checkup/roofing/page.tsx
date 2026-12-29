@@ -1,0 +1,339 @@
+import Image from "next/image";
+import Link from "next/link";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  Search,
+  MessageSquareText,
+  ChartNoAxesCombined,
+} from "lucide-react";
+import { Brand, Schema } from "@/components/authority/shared";
+import { Checkout } from "@/components/audit/checkout";
+import { audit, checkupLabel, creditTerms, dollars } from "@/content/audit";
+import { grades } from "@/content/checkup";
+import { clientInterviews, publishableProof, roofingProof } from "@/lib/proof";
+import { organization, pageMeta } from "@/lib/seo";
+import { site } from "@/lib/site-config";
+import { Interview, Walkthrough } from "./players";
+import s from "./roofing.module.css";
+
+const path = audit.path + "/roofing";
+const title = checkupLabel + " for Roofing Companies";
+const description =
+  "Kalob Adair reviews your roofing ads, brand, local competitors and sales process. Get a seven-grade report, three campaign ideas and a video in 5 to 7 days.";
+const showVideo = publishableProof(roofingProof);
+const interviews = clientInterviews.filter(publishableProof);
+const poster = "/videos/roofing/checkup.webp";
+const meta = pageMeta(title, description, path);
+export const metadata = {
+  ...meta,
+  openGraph: { ...meta.openGraph, images: [poster] },
+  twitter: { ...meta.twitter, images: [poster] },
+};
+
+const focus = [
+  [
+    Search,
+    "Who gets the first call?",
+    "I search for the work you want in your service area. I compare your ads, landing pages, reviews and social posts with the roofers a homeowner sees beside you.",
+  ],
+  [
+    MessageSquareText,
+    "What does your office sound like?",
+    "With written permission, I call and text like a homeowner with a roof problem. I log what happens, how long it takes and whether the answers match your ads.",
+  ],
+  [
+    ChartNoAxesCombined,
+    "Where do estimates stall?",
+    "Share your numbers if you’d like me to check close rates and average job value. We can look at what happens between an inquiry, an inspection and a signed job.",
+  ],
+] as const;
+const questions = [
+  [
+    "Will you book an inspection or record my team?",
+    "No. You authorize the numbers, hours and limits in writing. I keep a written call and text log, leave calls unrecorded and stop before anyone books an inspection or sends a crew.",
+  ],
+  [
+    "Do I need to run ads or share sales figures?",
+    "No. I can review your local visibility, website, content, reviews and customer experience without ad spend or private sales figures. I’ll flag anything I can’t verify.",
+  ],
+  [
+    "Do I have to get on a sales call?",
+    "No. You get everything by email first. If you want to talk it through, the optional 30-minute call is complimentary. The first 20 minutes are for findings and questions. In the last 10, I’ll offer you my services if we’re a fit.",
+  ],
+  [
+    "Can my team make the fixes?",
+    "Yes. The report is yours to share with your office, sales team or current agency. You decide who does the work. Implementation and ad management are separate.",
+  ],
+  [
+    "Can another roofer in town get a Checkup?",
+    "Yes. Any roofing company can buy a Checkup. The one-roofer-per-metro limit applies only to ongoing Growth Engine clients.",
+  ],
+  ["How does the setup credit work?", creditTerms],
+  [
+    "What’s the refund policy?",
+    "There are no refunds once I’ve delivered your Checkup.",
+  ],
+];
+
+function Purchase() {
+  return (
+    <div className={s.buy}>
+      <Checkout />
+    </div>
+  );
+}
+
+export default function RoofingPage() {
+  return (
+    <div className={s.page}>
+      <Schema
+        data={[
+          organization,
+          {
+            "@type": "Service",
+            name: title,
+            description,
+            url: site.url + path,
+            provider: { "@id": organization["@id"] },
+            audience: {
+              "@type": "BusinessAudience",
+              name: "Roofing companies",
+            },
+            offers: {
+              "@type": "Offer",
+              price: audit.price,
+              priceCurrency: "USD",
+              url: audit.checkout,
+            },
+          },
+          ...(showVideo
+            ? [
+                {
+                  "@type": "VideoObject",
+                  name: "Why do homeowners choose the other roofer?",
+                  description,
+                  thumbnailUrl: site.url + poster,
+                  contentUrl: site.url + "/videos/roofing/checkup.mp4",
+                  duration: "PT3M53S",
+                  uploadDate: "2026-12-29",
+                  publisher: { "@id": organization["@id"] },
+                },
+              ]
+            : []),
+        ]}
+      />
+      <header className={s.header}>
+        <div className={s.wrap}>
+          <div className={s.logo}>
+            <Brand light />
+            <Image
+              src="/brand/bookmark.svg"
+              alt=""
+              width={21}
+              height={76}
+              unoptimized
+            />
+          </div>
+          <nav aria-label="Checkup sections">
+            <a href="#inside">What’s included</a>
+            {interviews.length > 0 && <a href="#stories">Client stories</a>}
+            <a href="#questions">FAQs</a>
+          </nav>
+          <a className={s.topButton} href="#order">
+            Get my {dollars(audit.price)} Checkup <ArrowRight size={17} />
+          </a>
+        </div>
+      </header>
+      <main id="main">
+        <section className={s.hero}>
+          <div className={s.drawing} aria-hidden="true" />
+          <div className={s.wrap}>
+            <p className={s.label}>For roofing companies</p>
+            <h1>
+              Why do homeowners choose
+              <br /> <em>the other roofer?</em>
+            </h1>
+            <p className={s.intro}>
+              I’ll audit your marketing, branding and sales to show you where
+              you’re losing roofing jobs and what I’d fix first.
+            </p>
+            {showVideo && <Walkthrough />}
+            <div id="order" className={s.order}>
+              <Purchase />
+              <p>
+                One payment <span>·</span> 5 to 7 days <span>·</span> No call
+                required
+              </p>
+            </div>
+          </div>
+        </section>
+        <section id="inside" className={s.paper}>
+          <div className={s.wrap}>
+            <p className={s.label}>Inside the Business Checkup</p>
+            <h2>
+              Your business <em>through a homeowner’s eyes.</em>
+            </h2>
+            <div className={s.focus}>
+              {focus.map(([Icon, question, body]) => (
+                <article key={question}>
+                  <Icon size={31} strokeWidth={1.6} aria-hidden="true" />
+                  <h3>{question}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
+            <div className={s.report}>
+              <div>
+                <p className={s.label}>Sample report</p>
+                <h2>
+                  Two minutes for a text. <em>Over two hours for a person.</em>
+                </h2>
+                <p>
+                  In this fictional example, a homeowner texts about a leak at
+                  9:14 a.m. An automatic reply arrives at 9:16. A person replies
+                  at 11:42. The homeowner still doesn’t know when someone can
+                  come out.
+                </p>
+                <p>
+                  <strong>My first fix</strong> would be to put one person in
+                  charge of the inbox each shift and give the homeowner a
+                  specific callback window.
+                </p>
+                <Link href={audit.path + "/sample"}>
+                  Explore the full sample report <ArrowUpRight size={19} />
+                </Link>
+              </div>
+              <article className={s.score}>
+                <Image
+                  src="/brand/bookmark.svg"
+                  width={24}
+                  height={86}
+                  alt=""
+                  unoptimized
+                />
+                <small>Fictional scorecard</small>
+                <h3>Cedar Bend Roofing</h3>
+                <dl>
+                  {grades.map(({ title: item, grade }) => (
+                    <div key={item}>
+                      <dt>{item}</dt>
+                      <dd>{grade}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </article>
+            </div>
+          </div>
+        </section>
+        {interviews.length > 0 && (
+          <section id="stories" className={s.stories}>
+            <div className={s.wrap}>
+              <p className={s.label}>Client stories</p>
+              <h2>
+                What it’s like to <em>work with me.</em>
+              </h2>
+              <p>
+                These clients worked with me on ongoing projects. Here’s how
+                they describe the experience.
+              </p>
+              <div className={s.videos}>
+                {interviews.map(({ company, clip, duration, quote }) => (
+                  <figure key={clip}>
+                    <Interview
+                      company={company}
+                      clip={clip}
+                      duration={duration}
+                    />
+                    <figcaption>
+                      <h3>{company}</h3>
+                      <blockquote>“{quote}”</blockquote>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+        <section className={s.process}>
+          <div className={s.wrap}>
+            <div>
+              <p className={s.label}>After checkout</p>
+              <h2>
+                One private link. <em>No call required.</em>
+              </h2>
+              <p>
+                I’m Kalob Adair, owner of Aurex Business Labs. I’ll email you a
+                short intake form after payment. Tell me where you work, which
+                jobs you want and what I have permission to test.
+              </p>
+              <p>
+                In 5 to 7 days, I’ll send one private link. Open it on your own
+                time and share it with your team. You never have to book a call.
+              </p>
+            </div>
+            <ul>
+              {[
+                "A local competitor comparison across ads, search, reviews and content",
+                "A written call and text log with seven customer experience grades",
+                "Three fixes in priority order for your team",
+                "Three campaign ideas and the one I’d run first",
+                "A personal video explaining my findings and next steps",
+              ].map((l) => (
+                <li key={l}>
+                  <Check size={21} aria-hidden="true" />
+                  {l}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+        <section id="questions" className={s.faq}>
+          <div className={s.wrap}>
+            <div>
+              <p className={s.label}>FAQs</p>
+              <h2>
+                Before you <em>buy.</em>
+              </h2>
+            </div>
+            <div>
+              {questions.map(([q, a]) => (
+                <details key={q}>
+                  <summary>
+                    {q}
+                    <ChevronDown size={20} />
+                  </summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className={s.end}>
+          <div className={s.wrap}>
+            <h2>
+              Find out what to <em>fix first.</em>
+            </h2>
+            <p>
+              {dollars(audit.price)} once through Whop. No subscription. No
+              refunds once delivered.
+            </p>
+            <Purchase />
+          </div>
+        </section>
+      </main>
+      <footer className={s.footer}>
+        <div className={s.wrap}>
+          <Brand light />
+          <Link href={audit.path + "/intake"}>Already paid? Start intake</Link>
+          <Link href="/contact">Contact Kalob</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/results-disclaimer">Results disclaimer</Link>
+        </div>
+      </footer>
+    </div>
+  );
+}

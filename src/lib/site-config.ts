@@ -94,6 +94,7 @@ export const publicRoutes = [
   "/results",
   "/results/roofing-revenue-system",
   audit.path,
+  audit.path + "/roofing",
   audit.path + "/sample",
   engine.path,
   ...notes.map((n) => "/resources/" + n.slug),

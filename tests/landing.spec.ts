@@ -190,7 +190,9 @@ test("audit is the only checkout and uses a fresh Whop session", async ({
     );
   await expect(page.locator("form")).toHaveCount(0);
   await page.getByRole("link", { name: "View sample report" }).first().click();
-  await expect(page.locator(".report section")).toHaveCount(5);
+  await expect(page.locator(".report section")).toHaveCount(12);
+  await expect(page.locator("#report-links a")).toHaveCount(9);
+  await expect(page.locator(".r-compare tbody tr")).toHaveCount(4);
   await expect(page.locator(".grade-index a")).toHaveCount(7);
   await expect(page.locator(".log-row")).toHaveCount(8);
   await page.getByRole("link", { name: "Campaigns", exact: true }).click();
@@ -342,4 +344,52 @@ test("Ad management is separate in the public terms, Checkup and search summarie
     );
     expect(body).not.toMatch(/standardized paid ads|\$300K\+/i);
   }
+});
+
+test("sample report navigation, video and private worksheet", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/business-checkup/sample");
+  await page.getByRole("button", { name: /Watch overview/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .locator(".report-video video")
+        .evaluate((e: HTMLVideoElement) => e.duration),
+    )
+    .toBe(56);
+  await page.keyboard.press("Escape");
+  await page.locator(".report-menu button").click();
+  await page.getByRole("link", { name: "Sales numbers" }).click();
+  await expect(page.locator("#sales h2")).toBeInViewport();
+  const fields = page.locator(".r-fields input");
+  for (const [i, value] of ["20", "10", "8", "6", "3", "15000"].entries())
+    await fields.nth(i).fill(value);
+  await expect(page.locator(".r-calc dd")).toHaveText([
+    "50%",
+    "80%",
+    "50%",
+    "15%",
+    "$5,000.00",
+  ]);
+  const records = page.locator(".r-calc [role=status]");
+  await expect(records.locator("b")).toHaveText(["10", "2", "2", "3"]);
+  await page.emulateMedia({ media: "print" });
+  await expect(records).toBeHidden();
+  await expect(fields.first()).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+  await fields.nth(1).fill("21");
+  await expect(records).toHaveCount(0);
+  await expect(fields.nth(1)).toHaveAttribute("aria-invalid", "true");
+  await page.getByRole("button", { name: "Clear numbers" }).click();
+  await expect(fields.nth(0)).toHaveValue("");
+  await expect(page.locator(".r-calc dd").last()).toHaveText("N/A");
+  await page.locator(".report-menu button").click();
+  await page.getByRole("link", { name: "Campaigns", exact: true }).click();
+  await expect(page.locator("#campaign-1 h2")).toBeInViewport();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".report-menu")).toBeHidden();
+  await expect(page.locator("#plan h2")).toBeVisible();
 });

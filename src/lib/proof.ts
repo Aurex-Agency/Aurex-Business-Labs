@@ -68,3 +68,23 @@ export const clientRevenue = {
   disclaimer:
     "This is a total across clients. Individual results vary. It’s not a forecast or an outcome of the $299 Business Checkup.",
 } as const;
+
+// Permission for these specific interviews is independent of the anonymous case study.
+export const clientInterviews = [
+  {
+    company: "Shurden’s Roofing",
+    clip: "roof",
+    duration: "0:29",
+    quote: "When you’re busy and you’re running your own company and you’re out there hustling every day, you need that kind of help.",
+    verificationStatus: "verified",
+    permissionToPublish: true,
+  },
+  {
+    company: "Swanky Balloon Co.",
+    clip: "balloon",
+    duration: "0:24",
+    quote: "I can text him any time of day and I get a response.",
+    verificationStatus: "verified",
+    permissionToPublish: true,
+  },
+] as const;

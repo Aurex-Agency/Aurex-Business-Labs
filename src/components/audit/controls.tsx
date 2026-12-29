@@ -3,7 +3,7 @@ import { Checkout } from "./checkout";
 import { useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Menu, Play, X } from "lucide-react";
+import { ArrowRight, Printer, Menu, Play, X } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { audit, checkupLabel, engine } from "@/content/audit";
 
@@ -128,7 +128,7 @@ export function Watch() {
 export function PrintButton() {
   return (
     <button className="au-text" onClick={() => window.print()}>
-      Print or save sample as PDF <ArrowUpRight size={17} />
+      <Printer size={17} aria-hidden="true" /> Print / Save PDF
     </button>
   );
 }

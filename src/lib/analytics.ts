@@ -14,6 +14,7 @@ export type AnalyticsEvent =
   | "calendar_open"
   | "calendar_booked"
   | "testimonial_play"
+  | "checkup_video_play"
   | "pricing_view"
   | "email_click"
   | "hero_cta_click"

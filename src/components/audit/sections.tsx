@@ -97,7 +97,7 @@ export function Questions() {
     ],
     [
       "When will I get my results?",
-      "In 5 to 7 days you’ll get the written log, seven grades, a prioritized action plan and my video walking through the findings and next steps. No refunds once delivered.",
+      "In 5 to 7 days I’ll email you one link to your full report and personal video. You’ll get a competitor comparison, written call and text log, seven grades, three campaign ideas and a prioritized plan. No refunds once delivered.",
     ],
     [
       "Do I need to hire you afterward?",
@@ -274,9 +274,9 @@ export function Journey() {
           helps?
         </p>
         <p>
-          I’ll test your calls and texts with written permission, keep a written
-          log and score seven parts of the customer experience. You’ll know what
-          to fix first.
+          That’s one part of the audit. In the sample, see how I compare local
+          competitors, turn reviews into three campaign ideas and test whether
+          the office delivers on the ad.
         </p>
         <SampleLink />
       </div>
