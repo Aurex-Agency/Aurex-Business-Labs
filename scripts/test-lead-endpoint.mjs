@@ -40,6 +40,7 @@ const { POST } = await import(moduleUrl(route));
 const { NextRequest } = await import("next/server.js");
 const originalFetch = globalThis.fetch;
 const originalEnv = {
+  GHL_CHECKUP_INTAKE_URL: process.env.GHL_CHECKUP_INTAKE_URL,
   NODE_ENV: process.env.NODE_ENV,
   GHL_WEBHOOK_URL: process.env.GHL_WEBHOOK_URL,
   FUNNEL_WEBHOOK_URL: process.env.FUNNEL_WEBHOOK_URL,
@@ -288,9 +289,59 @@ try {
     (await POST(request({ ...intake, textNumber: "" }))).status,
     400,
   );
+  delete process.env.GHL_CHECKUP_INTAKE_URL;
+  assert.equal((await POST(request(intake))).status, 503);
+  process.env.GHL_CHECKUP_INTAKE_URL = "https://example.invalid/intake";
+  for (const fields of [
+    { newLeads: "0", leadsWon: "4" },
+    { newLeads: "10", openLeads: "7", leadsWon: "5" },
+    { newLeads: "-1" },
+    { leadsBooked: "1.1" },
+    { firstSaleUsd: "5k" },
+    { adSpendUsd: "10.222" },
+  ]) {
+    const invalid = await POST(request({ ...intake, ...fields }));
+    assert.equal(invalid.status, 400);
+    assert.ok(Object.keys((await invalid.json()).fieldErrors).length);
+  }
+  assert.equal(
+    (
+      await POST(
+        request({
+          ...intake,
+          newLeads: "0",
+          leadsWon: "0",
+          firstSaleUsd: "",
+          adSpendUsd: "0",
+        }),
+      )
+    ).status,
+    200,
+  );
+  assert.doesNotMatch(
+    JSON.parse(forwarded.body).intakeNote,
+    /Close rate|Average first sale/,
+  );
+  assert.equal(
+    (
+      await POST(
+        request({
+          ...intake,
+          newLeads: "40",
+          leadsWon: "10",
+          firstSaleUsd: "$1,200.50",
+          responseProcess: "We send a quote.",
+        }),
+      )
+    ).status,
+    200,
+  );
+  assert.equal(forwarded.url, process.env.GHL_CHECKUP_INTAKE_URL);
+  assert.match(JSON.parse(forwarded.body).intakeNote, /25.0%/);
+  assert.equal(JSON.parse(forwarded.body).firstSaleUsd, "1200.50");
   assert.equal((await POST(request(intake))).status, 200);
   assert.equal(JSON.parse(forwarded.body).textNumber, "6625550112");
-  assert.match(JSON.parse(forwarded.body).challenge, /Follow-up on quotes/);
+  assert.match(JSON.parse(forwarded.body).intakeNote, /Follow-up on quotes/);
   assert.match(
     JSON.parse(forwarded.body).permissionText,
     /unrecorded test calls/,

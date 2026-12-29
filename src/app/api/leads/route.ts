@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { submissionSchema, type GhlLeadPayload } from "@/lib/lead-schema";
+import {
+  checkupMetrics,
+  submissionSchema,
+  type GhlLeadPayload,
+} from "@/lib/lead-schema";
 import {
   bottleneckKey,
   bottleneckPhase,
@@ -61,6 +65,8 @@ export async function POST(request: NextRequest) {
   const result = submissionSchema.safeParse(raw);
   if (!result.success) {
     const visibleFields = new Set([
+      ...Object.keys(checkupMetrics),
+      "checkupFocus",
       "firstName",
       "lastName",
       "businessName",
@@ -125,11 +131,54 @@ export async function POST(request: NextRequest) {
       "Please take a moment to review your answers, then try again. If this page has been open a day, refresh it.",
       400,
     );
-  // Keep the complete brief visible to workflows mapped to the original notes field.
-  if (lead.sourcePage === "/business-checkup/intake" && lead.checkupFocus) {
-    lead.challenge += "\nCheckup focus: " + lead.checkupFocus;
-  }
   const receipt = crypto.randomUUID();
+  const submittedAt = new Date().toISOString();
+  // Preserve the original restrictions and numbers as individual fields too.
+  let intakeNote: string | undefined;
+  if (lead.sourcePage === "/business-checkup/intake") {
+    const period = new Date(submittedAt);
+    period.setUTCDate(1);
+    period.setUTCMonth(period.getUTCMonth() - 1);
+    const month = period.toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    const line = (label: string, value?: string, prefix = "") =>
+      value ? label + " · " + prefix + value : undefined;
+    intakeNote = [
+      "Business Checkup | " + lead.businessName,
+      lead.firstName + " " + lead.lastName + " | " + lead.email,
+      line("Website", lead.website),
+      line("Area", lead.serviceArea),
+      line("Service", lead.primaryService),
+      line("Focus", lead.checkupFocus),
+      "Owner-reported figures | " + month + " | Estimates accepted",
+      line("New leads", lead.newLeads),
+      line("Booked", lead.leadsBooked),
+      line("Won", lead.leadsWon),
+      line("Still open", lead.openLeads),
+      Number(lead.newLeads) > 0 && lead.leadsWon
+        ? "Close rate to date · " +
+          ((100 * Number(lead.leadsWon)) / Number(lead.newLeads)).toFixed(1) +
+          "%"
+        : undefined,
+      line("Missed calls", lead.missedCalls),
+      line("Ad spend", lead.adSpendUsd, "$"),
+      line("Average first sale", lead.firstSaleUsd, "$"),
+      line("Lifetime revenue per customer", lead.lifetimeValueUsd, "$"),
+      line("Best sources", lead.topChannels),
+      line("Response and follow-up", lead.responseProcess),
+      line("Call", lead.phone),
+      line("Text", lead.textNumber),
+      line("Timing and restrictions", lead.challenge),
+      "Written permission | " + submittedAt,
+      lead.permissionText,
+      "Intake ID | " + receipt,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
   const funnel: Partial<ReturnType<typeof funnelDetails>> =
     lead.sourcePage === "/call" ? funnelDetails(lead, receipt) : {};
   // The /call ads funnel has its own GHL workflow. It never falls back to the
@@ -137,7 +186,9 @@ export async function POST(request: NextRequest) {
   const webhook =
     lead.sourcePage === "/call"
       ? process.env.FUNNEL_WEBHOOK_URL
-      : process.env.GHL_WEBHOOK_URL;
+      : lead.sourcePage === "/business-checkup/intake"
+        ? process.env.GHL_CHECKUP_INTAKE_URL
+        : process.env.GHL_WEBHOOK_URL;
   if (!webhook) {
     if (
       process.env.NODE_ENV !== "production" &&
@@ -168,7 +219,8 @@ export async function POST(request: NextRequest) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...lead,
-        submittedAt: new Date().toISOString(),
+        submittedAt,
+        ...(intakeNote && { intakeNote }),
         receipt,
         ...funnel,
       } satisfies GhlLeadPayload),

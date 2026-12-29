@@ -205,3 +205,23 @@
     font-size: clamp(30px, 8.7vw, 42px);
   }
 }
+.buyer .buyer-subhead {
+  font: 600 18px/1.35 var(--font-body);
+  color: var(--coal);
+  margin: 28px 0 8px;
+}
+.buyer .buyer-rate p {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  background: #f1f4ff;
+  border-left: 4px solid var(--blue);
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.buyer-rate strong {
+  font-size: 24px;
+  color: var(--blue);
+}

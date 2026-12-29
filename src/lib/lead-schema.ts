@@ -217,7 +217,41 @@ export const contactSchema = leadSchema.extend({
 });
 export const testConsent =
   "I’m authorized to give Aurex Business Labs written permission to make unrecorded test calls and send test texts to the business numbers above. I grant that permission for this Checkup only.";
-export const intakeSchema = contactSchema.extend({
+// Keep canonical decimal strings across the browser and API validation passes.
+const metric = (money = false) =>
+  z
+    .string()
+    .trim()
+    .max(24)
+    .refine(
+      (v) =>
+        !v ||
+        (money
+          ? /^\$?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/
+          : /^(?:\d+|\d{1,3}(?:,\d{3})+)$/
+        ).test(v),
+      money
+        ? "Enter a dollar amount like 1,250.00 or leave it blank."
+        : "Enter a whole number like 25 or leave it blank.",
+    )
+    .transform((v) => (v ? v.replace(/[$,]/g, "") : undefined))
+    .refine((v) => !v || Number(v) < 1e12, "Check the size of this number.")
+    .optional();
+
+export const checkupMetrics = {
+  newLeads: metric(),
+  leadsWon: metric(),
+  leadsBooked: metric(),
+  openLeads: metric(),
+  firstSaleUsd: metric(true),
+  lifetimeValueUsd: metric(true),
+  adSpendUsd: metric(true),
+  missedCalls: metric(),
+  topChannels: optionalText(240),
+  responseProcess: optionalText(500),
+};
+const intakeFields = contactSchema.extend({
+  ...checkupMetrics,
   checkupFocus: optionalText(600),
   challenge: clean(
     10,
@@ -238,15 +272,44 @@ export const intakeSchema = contactSchema.extend({
     error: "Confirm your authority and written permission for calls and texts.",
   }),
 });
+function validatePipeline(
+  data: z.output<typeof intakeFields>,
+  ctx: z.RefinementCtx,
+) {
+  if (!data.newLeads) return;
+  const total = Number(data.newLeads);
+  for (const key of ["leadsWon", "leadsBooked", "openLeads"] as const) {
+    if (Number(data[key]) > total)
+      ctx.addIssue({
+        code: "custom",
+        path: [key],
+        message: "Count only people who first reached out last month.",
+      });
+  }
+  if (
+    Number(data.leadsWon) <= total &&
+    Number(data.openLeads) <= total &&
+    Number(data.leadsWon) + Number(data.openLeads) > total
+  )
+    ctx.addIssue({
+      code: "custom",
+      path: ["openLeads"],
+      message:
+        "Leave out leads you already closed. Open and closed leads together can’t exceed new leads.",
+    });
+}
+export const intakeSchema = intakeFields.superRefine(validatePipeline);
 export const submissionSchema = z.union([
-  intakeSchema.extend({
-    ...submissionFields,
-    // Normalize submissions from worksheets opened before the rename.
-    sourcePage: z
-      .enum(["/business-checkup/intake", "/roofer-checkup/intake"])
-      .transform(() => "/business-checkup/intake" as const),
-    permissionText: z.literal(testConsent).default(testConsent),
-  }),
+  intakeFields
+    .extend({
+      ...submissionFields,
+      // Normalize submissions from worksheets opened before the rename.
+      sourcePage: z
+        .enum(["/business-checkup/intake", "/roofer-checkup/intake"])
+        .transform(() => "/business-checkup/intake" as const),
+      permissionText: z.literal(testConsent).default(testConsent),
+    })
+    .superRefine(validatePipeline),
   contactSchema.extend({
     ...submissionFields,
     sourcePage: z.literal("/contact"),

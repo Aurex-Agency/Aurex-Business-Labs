@@ -88,10 +88,11 @@ export default function Page() {
                 Whop handles checkout and payment details under its privacy
                 policy. We use your purchase confirmation, business contact
                 details, website, service area, test instructions, written
-                permission and call and text logs to prepare and deliver the
-                report and video. We do not record calls. Test permission does
-                not enroll you in marketing messages. Never send us payment card
-                details or passwords.
+                permission, optional lead counts, customer values, ad spend,
+                sales processes and call and text logs to prepare and deliver
+                the report and video. We do not record calls. Test permission
+                does not enroll you in marketing messages. Never send us payment
+                card details or passwords.
               </p>
               <h3>Strategy call application</h3>
               <List

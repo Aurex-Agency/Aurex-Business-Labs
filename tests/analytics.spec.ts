@@ -115,11 +115,26 @@ test("intake requires permission, preserves details on failure and cannot record
     .click();
   await expect(page.locator("#textNumber")).toHaveValue("6625550100");
   await page.locator("#textNumber").fill("6625550111");
+  await page.locator("#newLeads").fill("40");
+  await page.locator("#leadsWon").fill("41");
+  await submit.click();
+  await expect(page.locator("#leadsWon-error")).toBeVisible();
+  await page.locator("#leadsWon").fill("10");
+  await expect(page.locator(".buyer-rate")).toContainText("25%");
+  await page.locator("#firstSaleUsd").fill("$1,000");
+  await page.locator("#adSpendUsd").fill("0");
   let attempts = 0;
   await page.route("**/api/leads", (route) => {
     const data = route.request().postDataJSON();
     expect(data.sourcePage).toBe("/business-checkup/intake");
     expect(data.textNumber).toBe("6625550111");
+    expect(data).toMatchObject({
+      newLeads: "40",
+      leadsWon: "10",
+      firstSaleUsd: "1000",
+      adSpendUsd: "0",
+    });
+    expect(data.lifetimeValueUsd).toBeUndefined();
     return ++attempts === 1
       ? route.fulfill({
           status: 502,

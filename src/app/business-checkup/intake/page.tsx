@@ -32,7 +32,9 @@ export default function Intake() {
             </div>
             <p>
               Thanks for trusting me with this. I’ll use your answers to
-              approach your business the way a real customer would.
+              approach your business the way a real customer would. If you know
+              last month’s numbers, they’ll help me see where a change could
+              make the biggest difference.
             </p>
             <p>
               I’ll confirm the plan with you first. I won’t record calls, book
