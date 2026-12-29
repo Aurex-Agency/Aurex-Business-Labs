@@ -2,6 +2,14 @@
 
 Kalob Adair handles client conversations. Any service business can buy the $299 Business Checkup. It is the only online offer and has a one-time charge. Use the Whop plan URL in `src/content/audit.ts` with no session query. Verify its name, amount and one-time terms in a fresh browser before launch. Checkout opens on Whop. The checkout click is measured as `begin_checkout` only.
 
+## Roofing ad measurement
+
+The landing page is /business-checkup/roofing. Use Meta's Aurex Ad Account 1 and the dataset matching NEXT_PUBLIC_META_PIXEL_ID. Use campaign parameters such as `utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.id}}&utm_content={{ad.id}}&utm_term={{adset.id}}`. Keep buyer information out of URLs.
+
+The website sends PageView and ViewContent to Meta. The hosted Whop pixel owns InitiateCheckout and Purchase. Keep purchase events off the intake, website buttons, redirect and GHL automation to avoid duplicate sales. No browser event proves a payment. Reconcile against unique Whop payment IDs, including refunds, and check the actual Purchase event value and USD currency in Events Manager after a real order. A browser blocker can prevent pixel delivery.
+
+Roofing clicks request a checkout configuration for the existing plan. The signed payment handoff keeps sourcePage stable for the existing workflow and adds checkoutPage, planId and any allowed campaign tags. A direct fallback link still works when the metadata service fails. Its tags can reach Whop, but the receipt may lack campaign metadata. Use the receipt to reconcile. Do not infer marketing consent from purchase data.
+
 ## Fulfillment
 
 Whop sends the seller payment emails and push alerts for purchases and renewals. Check these under Settings > Notifications > Payments in the Aurex Business Labs dashboard. The product and pricing option are both named Business Checkup. Use the payment record in Whop to verify each order, even if an alert is delayed. These notifications run independently of the GoHighLevel payment workflow below.
@@ -17,7 +25,7 @@ The Aurex Local Growth Engine has a $2,500 one-time Setup. The Checkup earns a f
 
 ## One optional purchase text
 
-Direct Whop links still work for email-only checkout. The unchecked text option on the Aurex website uses a production-only Whop key with checkout configuration creation permission. The server creates checkout for the same plan, including the permission, its timestamp, a US-format number and a fingerprint of the buyer email. The signed event must match that email and arrive within 24 hours. Missing or invalid consent falls back to email. Never infer permission from a contact, the mystery shop numbers or the billing number.
+Direct Whop links still work for email-only checkout. The production-only Whop key has checkout configuration creation permission. Only when the buyer selects the text option does the server include the permission, its timestamp, a US-format number and a fingerprint of the buyer email. The signed event must match that email and arrive within 24 hours. Missing or invalid consent falls back to email. Never infer permission from a contact, the mystery shop numbers or the billing number.
 
 The published workflow uses `audit_paid_sms` for the text path and `audit_paid` for email only. The text path sets the contact phone from `smsPhone`, checks for an exact match and sends one intake reminder. Respect SMS DND. Verify phone mapping, email, task and text in HighLevel execution history on the first opted-in order. A webhook acknowledgment does not confirm inbox or carrier delivery. Never replay a customer order to test.
 

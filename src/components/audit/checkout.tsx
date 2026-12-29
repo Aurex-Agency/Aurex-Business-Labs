@@ -4,6 +4,12 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { audit, checkupLabel } from "@/content/audit";
 import { track } from "@/lib/analytics";
+import { captureAttribution } from "@/lib/attribution";
+import {
+  campaignTags,
+  roofingPath,
+  taggedCheckout,
+} from "@/lib/checkup-attribution";
 import {
   confirmationConsent,
   confirmationTerms,
@@ -16,7 +22,49 @@ export function Checkout() {
     [error, setError] = useState("");
   const number = useRef<HTMLInputElement>(null),
     email = useRef<HTMLInputElement>(null);
-  const begin = () => track("begin_checkout", { provider: "whop" });
+  // Whop sends the Meta checkout event on the hosted page.
+  const begin = () =>
+    track("begin_checkout", { provider: "whop" }, { meta: false });
+  async function openCheckout(sms?: { phone: string; email: string }) {
+    const roofing = window.location.pathname === roofingPath;
+    const campaign = campaignTags(captureAttribution());
+    setBusy(true);
+    setError("");
+    let url = audit.checkout;
+    try {
+      const result = await fetch("/api/checkup-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(sms ? 10000 : 3000),
+        body: JSON.stringify({
+          ...sms,
+          consent: !!sms,
+          ...(roofing && { page: roofingPath }),
+          ...(Object.keys(campaign).length && { campaign }),
+        }),
+      });
+      if (!result.ok) throw Error();
+      const session = await result.json();
+      if (
+        typeof session.url !== "string" ||
+        !session.url.startsWith("https://whop.com/checkout/")
+      )
+        throw Error();
+      url = session.url;
+    } catch {
+      // A failed attribution lookup must never stop a direct purchase.
+      if (sms) {
+        setError(
+          "I couldn’t set up the text. Try again or uncheck the box to continue with email only.",
+        );
+        setBusy(false);
+        return;
+      }
+    }
+    begin();
+    window.location.assign(taggedCheckout(url, campaign, roofing));
+    setBusy(false);
+  }
   async function proceed() {
     const phone = number.current,
       buyer = email.current;
@@ -27,28 +75,7 @@ export function Checkout() {
       return;
     }
     if (!buyer.reportValidity()) return;
-    setBusy(true);
-    setError("");
-    try {
-      const result = await fetch("/api/checkup-checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          phone: phone.value,
-          email: buyer.value,
-          consent: true,
-        }),
-      });
-      if (!result.ok) throw Error();
-      const { url } = await result.json();
-      begin();
-      window.location.assign(url);
-    } catch {
-      setError(
-        "I couldn’t set up the text. Try again or uncheck the box to continue with email only.",
-      );
-      setBusy(false);
-    }
+    await openCheckout({ phone: phone.value, email: buyer.value });
   }
   const label = (
     <>
@@ -62,9 +89,22 @@ export function Checkout() {
           className="au-btn"
           href={audit.checkout}
           rel="noreferrer"
-          onClick={begin}
+          aria-busy={busy}
+          onClick={(event) => {
+            if (window.location.pathname !== roofingPath) return begin();
+            if (
+              event.defaultPrevented ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            )
+              return;
+            event.preventDefault();
+            if (!busy) void openCheckout();
+          }}
         >
-          {label}
+          {busy ? "Opening Whop…" : label}
         </a>
       )}
       <label className="buyer-opt">

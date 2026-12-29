@@ -21,6 +21,9 @@ async function load(path, imports = {}) {
 }
 const content = await load("src/content/audit.ts");
 const imports = {
+  "@/lib/checkup-attribution": await load("src/lib/checkup-attribution.ts", {
+    "@/content/audit": content,
+  }),
   "@/lib/checkup-text": await load("src/lib/checkup-text.ts"),
   "@/content/audit": content,
 };
@@ -104,6 +107,11 @@ assert.equal(
   204,
 );
 for (const change of [
+  { currency: "cad" },
+  { billing_reason: "subscription_cycle" },
+  { refunded_amount: { amount: "50.00" } },
+  { refunded_at: new Date().toISOString() },
+  { line_items: [{ ...data.line_items[0], quantity: 2 }] },
   { status: "pending" },
   { substatus: "refunded" },
   { total: { ...subtotal, amount: "1.00" } },
@@ -182,3 +190,65 @@ for (const [info, expected] of [
   assert.equal(delivered.smsPhone, expected ? "+16625550100" : undefined);
 }
 console.log("Opt-in checkout and consent isolation passed.");
+const page = "/business-checkup/roofing";
+globalThis.fetch = async (_, options) => {
+  metadata = JSON.parse(options.body).metadata;
+  return Response.json({ account_id: account, purchase_url: hosted });
+};
+const emailOnly = await checkout(
+  new Request("https://example.com/api/checkup-checkout", {
+    method: "POST",
+    headers: {
+      Origin: "https://example.com",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      consent: false,
+      page,
+      campaign: {
+        utm_source: "facebook",
+        utm_campaign: "Roof repairs",
+        fbclid: "Aa_Bb-91",
+        checkup_sms: "v1",
+        email: "test@example.com",
+        utm_term: "test@example.com",
+      },
+    }),
+  }),
+);
+assert.equal(emailOnly.status, 200);
+assert.deepEqual(metadata, {
+  checkup_page: page,
+  utm_source: "facebook",
+  utm_campaign: "Roof repairs",
+  fbclid: "Aa_Bb-91",
+});
+let purchases = 0;
+globalThis.fetch = async (_, options) => {
+  purchases++;
+  delivered = JSON.parse(options.body);
+  return new Response(null, { status: 204 });
+};
+const paid = {
+  data: {
+    ...data,
+    id: "pay_roofing",
+    metadata,
+    billing_reason: "one_time",
+    currency: "usd",
+    refunded_amount: { amount: "0.00" },
+  },
+};
+assert.equal(await send(paid), 204);
+assert.equal(await send(paid), 204);
+assert.equal(purchases, 1);
+assert.equal(delivered.checkoutPage, page);
+assert.equal(delivered.event, "audit_paid");
+assert.equal(delivered.fbclid, "Aa_Bb-91");
+assert.equal(delivered.utm_campaign, "Roof repairs");
+assert.equal(delivered.smsPhone, undefined);
+assert.equal(delivered.amount, 299);
+assert.equal(delivered.currency, "USD");
+console.log(
+  "Signed roofing payment, campaign attribution and email-only checkout passed.",
+);

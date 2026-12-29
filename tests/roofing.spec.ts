@@ -71,6 +71,55 @@ test.describe("without JavaScript", () => {
     await expect(page.locator("main video[controls]").first()).toBeVisible();
     await expect(page.locator(".roof-play")).toBeHidden();
     await expect(page.locator('a[href$=".mp4"]')).toHaveCount(2);
-    await expect(page.locator("#order a")).toHaveAttribute("href", audit.checkout);
+    await expect(page.locator("#order a")).toHaveAttribute(
+      "href",
+      audit.checkout,
+    );
   });
 });
+
+for (const mode of ["direct", "sms", "fallback"]) {
+  test(
+    "roofing checkout preserves ad attribution without leaking form fields: " +
+      mode,
+    async ({ page }) => {
+      await page.goto(
+        audit.path +
+          "/roofing?utm_source=facebook&utm_campaign=leaks&fbclid=Qq-113&email=ignore&session=invalid",
+      );
+      const order = page.locator("#order");
+      await page.route("**/api/checkup-checkout", async (route) => {
+        const body = route.request().postDataJSON();
+        expect(body.page).toBe(audit.path + "/roofing");
+        expect(body.consent).toBe(mode === "sms");
+        expect(body.campaign).toEqual({
+          utm_source: "facebook",
+          utm_campaign: "leaks",
+          fbclid: "Qq-113",
+        });
+        return mode === "fallback"
+          ? route.fulfill({ status: 503, body: "" })
+          : route.fulfill({
+              json: { url: audit.checkout + "?session=fixture" },
+            });
+      });
+      if (mode === "sms") {
+        await order.getByRole("checkbox").check();
+        await order.getByLabel("US mobile number").fill("6625550100");
+        await order
+          .getByLabel("Email you’ll use at Whop")
+          .fill("buyer@example.com");
+        await order.getByRole("button", { name: "Continue to Whop" }).click();
+      } else await order.getByRole("link").click();
+      await expect(page).toHaveURL(/^https:\/\/whop\.com\/checkout\//);
+      const url = new URL(page.url());
+      expect(Object.fromEntries(url.searchParams)).toEqual({
+        ...(mode !== "fallback" && { session: "fixture" }),
+        source: "roofing",
+        utm_source: "facebook",
+        utm_campaign: "leaks",
+        fbclid: "Qq-113",
+      });
+    },
+  );
+}

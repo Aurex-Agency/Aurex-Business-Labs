@@ -7,6 +7,7 @@ import {
 } from "@/lib/checkup-text";
 import { z } from "zod";
 import { audit } from "@/content/audit";
+import { campaignTags, roofingPath } from "@/lib/checkup-attribution";
 
 const price = z.object({
   amount: z
@@ -20,6 +21,12 @@ const payment = z.object({
   account_id: z.string(),
   status: z.literal("paid"),
   substatus: z.literal("succeeded"),
+  currency: z.literal("usd").optional(),
+  billing_reason: z.literal("one_time").nullish(),
+  refunded_at: z.null().optional(),
+  refunded_amount: z
+    .object({ amount: z.string().regex(/^0(?:\.0+)?$/) })
+    .nullish(),
   customer_email: z.email(),
   metadata: z.unknown().optional(),
   subtotal: price,
@@ -72,6 +79,10 @@ const deliveries = new Map<
 async function deliver(url: string, order: z.infer<typeof payment>) {
   try {
     const sms = checkupText(order);
+    const campaign = campaignTags(order.metadata);
+    const roofing = z
+      .object({ checkup_page: z.literal(roofingPath) })
+      .safeParse(order.metadata).success;
     const result = await fetch(url, {
       method: "POST",
       headers: {
@@ -82,6 +93,9 @@ async function deliver(url: string, order: z.infer<typeof payment>) {
         event: sms ? "audit_paid_sms" : "audit_paid",
         ...sms,
         sourcePage: audit.path,
+        checkoutPage: roofing ? roofingPath : audit.path,
+        planId: audit.planId,
+        ...campaign,
         receipt: order.id,
         email: order.customer_email,
         amount: audit.price,

@@ -96,21 +96,21 @@ export function confirmedConversion(receipt: string) {
     });
 }
 
-// Sends a Meta standard event. Only Lead is sent from the browser; Schedule
-// comes from GoHighLevel. The pixel loads after
+// Whop owns InitiateCheckout and Purchase. The site never infers payment
+// from a visit, click, redirect or form submission. The pixel loads after
 // hydration, so wait briefly for it rather than drop an event fired on load.
 // The event ID lets Meta deduplicate the matching server (CAPI) event.
 export function metaStandard(
-  event: "Lead",
+  event: "Lead" | "ViewContent",
   eventID?: string,
-  params: Record<string, string> = {},
+  params: Record<string, string | number | string[]> = {},
 ) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !metaPixelId) return;
   const send = () =>
     eventID
       ? window.fbq?.("track", event, params, { eventID })
       : window.fbq?.("track", event, params);
-  if (window.fbq || !metaPixelId) return send();
+  if (window.fbq) return send();
   let tries = 0;
   const timer = window.setInterval(() => {
     if (window.fbq || ++tries > 50) {

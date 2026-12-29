@@ -13,7 +13,7 @@ export const metadata = pageMeta(
   "/privacy",
 );
 
-const updated = "December 28, 2026";
+const updated = "December 29, 2026";
 
 export default function Page() {
   return (
@@ -134,8 +134,10 @@ export default function Page() {
                 gbraid, msclkid and fbclid), and the address of the page you
                 landed on and the page that referred you, without any query
                 string. We keep your first and most recent visit, and each
-                record expires after 90 days. These details are sent to us only
-                if you submit a form.
+                record expires after 90 days. We receive these details when you
+                submit a form. When you start a Checkup checkout, we may also
+                pass the page source, campaign tags and Facebook click ID to
+                Whop and include them with the payment receipt in GoHighLevel.
               </p>
               <p>
                 When Meta measurement is enabled, the strategy call application
@@ -168,6 +170,12 @@ export default function Page() {
                 name) and a confirmed form submission (identified only by its
                 random receipt number). Your form answers are never included in
                 these events. Services we have not configured do not load.
+              </p>
+              <p>
+                Whop also uses our Meta Pixel to measure checkout starts and
+                purchases. Meta can match checkout activity to your ad click. We
+                use the payment confirmation from Whop to start your Checkup.
+                Opening the intake form does not confirm a payment.
               </p>
               <h3>CRM visit and attribution tracking</h3>
               <p>

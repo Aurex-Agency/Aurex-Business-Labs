@@ -1,4 +1,5 @@
 import { audit } from "@/content/audit";
+import { campaignTags, roofingPath } from "@/lib/checkup-attribution";
 import {
   mobile,
   confirmationConsent,
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
     return reject(403);
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return reject(415);
-  if (Number(request.headers.get("content-length")) > 1024) return reject(413);
+  if (Number(request.headers.get("content-length")) > 4096) return reject(413);
   const now = Date.now();
   for (const [id, a] of attempts) if (a.expires <= now) attempts.delete(id);
   const ip = request.headers.get("x-real-ip") || "unknown";
@@ -28,30 +29,46 @@ export async function POST(request: Request) {
   attempts.set(ip, attempt);
   try {
     const text = await request.text();
-    if (text.length > 1024) return reject(413);
+    if (Buffer.byteLength(text) > 4096) return reject(413);
+    const campaign = z.record(z.string(), z.string()).optional();
     const input = z
-      .object({
-        phone: z.string(),
-        email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
-        consent: z.literal(true),
-      })
-      .strict()
+      .discriminatedUnion("consent", [
+        z.strictObject({
+          consent: z.literal(false),
+          page: z.literal(roofingPath),
+          campaign,
+        }),
+        z.strictObject({
+          phone: z.string(),
+          email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+          consent: z.literal(true),
+          page: z.literal(roofingPath).optional(),
+          campaign,
+        }),
+      ])
       .safeParse(JSON.parse(text));
     if (!input.success) return reject(400);
-    const phone = mobile(input.data.phone);
-    if (!phone) return reject(400);
-    // Bind the permission to this buyer, even if the hosted link is shared.
-    const metadata = {
-      checkup_sms: "v1",
-      checkup_mobile: phone,
-      checkup_opted_at: new Date(now).toISOString(),
-      checkup_buyer: createHash("sha256")
-        .update(input.data.email)
-        .digest("hex"),
-      checkup_consent: confirmationConsent,
-      checkup_terms: confirmationTerms,
-      checkup_source: "aurexbusinesslab.com",
+    const meta = {
+      checkup_page: input.data.page ?? audit.path,
+      ...campaignTags(input.data.campaign),
     };
+    const phone = input.data.consent ? mobile(input.data.phone) : null;
+    if (input.data.consent && !phone) return reject(400);
+    // Bind the permission to this buyer, even if the hosted link is shared.
+    const metadata = input.data.consent
+      ? {
+          ...meta,
+          checkup_sms: "v1",
+          checkup_mobile: phone,
+          checkup_opted_at: new Date(now).toISOString(),
+          checkup_buyer: createHash("sha256")
+            .update(input.data.email)
+            .digest("hex"),
+          checkup_consent: confirmationConsent,
+          checkup_terms: confirmationTerms,
+          checkup_source: "aurexbusinesslab.com",
+        }
+      : meta;
     const response = await fetch(
       "https://api.whop.com/api/v1/checkout_configurations",
       {
