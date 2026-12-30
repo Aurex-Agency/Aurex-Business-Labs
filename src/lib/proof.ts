@@ -58,6 +58,16 @@ export const roofingProof: ProofRecord & { giveaway: string } = {
     "These are unusual results from one roofing client. They aren’t typical or what the $299 Business Checkup delivers.",
 };
 
+// Naming permission covers this giveaway only. Keep the broader case anonymous.
+export const roofGiveaway = {
+  clientDisplayName: "Shurden’s Roofing",
+  adSpend: 250,
+  estimatedTotalCost: 8000,
+  collectedRevenue: 280000,
+  verificationStatus: "verified",
+  permissionToPublish: true,
+} as const;
+
 // This aggregate and the roofing case have different scopes. Never sum them.
 export const clientRevenue = {
   label: "$1.2M+",
@@ -75,7 +85,8 @@ export const clientInterviews = [
     company: "Shurden’s Roofing",
     clip: "roof",
     duration: "0:29",
-    quote: "When you’re busy and you’re running your own company and you’re out there hustling every day, you need that kind of help.",
+    quote:
+      "When you’re busy and you’re running your own company and you’re out there hustling every day, you need that kind of help.",
     verificationStatus: "verified",
     permissionToPublish: true,
   },

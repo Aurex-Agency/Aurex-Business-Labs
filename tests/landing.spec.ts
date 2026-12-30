@@ -23,10 +23,23 @@ for (const path of publicRoutes)
       .locator('script[type="application/ld+json"]')
       .allTextContents())
       expect(JSON.parse(raw)["@context"]).toBe("https://schema.org");
-    expect(await page.content()).not.toMatch(
-      /\$17,000|\$8,000|45-Day Core Launch|two new implementation|Great presence\./,
+    const html = await page.content();
+    expect(html).not.toMatch(
+      /\$17,000|45-Day Core Launch|two new implementation|Great presence\./,
     );
-    expect(await page.content()).not.toMatch(/roofer[ -]checkup/i);
+    // The giveaway cost is the only permitted use of this retired price.
+    if (path === "/business-checkup/roofing") {
+      await expect(page.getByText(/\$8,000/)).toHaveCount(1);
+      await expect(
+        page
+          .locator("#campaign dl div")
+          .filter({ hasText: "Total cost including ads and roof" })
+          .locator("dd"),
+      ).toHaveText("About $8,000");
+    } else {
+      expect(html).not.toContain("$8,000");
+    }
+    expect(html).not.toMatch(/roofer[ -]checkup/i);
     expect(errors).toEqual([]);
   });
 test("all internal links resolve", async ({ page, request }) => {

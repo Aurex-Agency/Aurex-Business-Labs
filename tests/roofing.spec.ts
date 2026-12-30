@@ -28,6 +28,23 @@ test("owners can check fit and read Kalob’s note without a gate", async ({
   ).toHaveCount(2);
 });
 
+test("the giveaway separates ad spend, total cost and collected revenue from Checkup results", async ({
+  page,
+}) => {
+  const campaign = page.locator("#campaign");
+  await expect(campaign).toContainText("Shurden’s Roofing");
+  await expect(campaign.locator("dd")).toHaveText([
+    "$250",
+    "About $8,000",
+    "$280,000",
+  ]);
+  await expect(campaign).toContainText("Collected roofing revenue");
+  await expect(campaign).toContainText("jobs traced to giveaway leads");
+  await expect(campaign).toContainText("unusual result for one client");
+  await expect(campaign).toContainText("Running a campaign is separate");
+  await expect(campaign).not.toContainText("$500K");
+});
+
 test("roofing visitors can watch the Checkup and both interviews with captions", async ({
   page,
 }) => {
@@ -75,7 +92,7 @@ test("mobile roofing ad keeps one pay-first offer and an optional SMS path", asy
   ).toBeVisible();
   await checkout.getByRole("checkbox").uncheck();
   await expect(buy).toHaveAttribute("href", audit.checkout);
-  await expect(page.locator("dl dd")).toHaveCount(7);
+  await expect(page.locator("#inside dl dd")).toHaveCount(7);
   await page.getByText("Do I have to get on a sales call?").click();
   await expect(page.getByText(/first 20 minutes/)).toBeVisible();
   await page

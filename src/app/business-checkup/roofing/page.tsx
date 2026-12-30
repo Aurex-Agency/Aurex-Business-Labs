@@ -13,7 +13,12 @@ import { Brand, Schema } from "@/components/authority/shared";
 import { Checkout } from "@/components/audit/checkout";
 import { audit, checkupLabel, creditTerms, dollars } from "@/content/audit";
 import { grades } from "@/content/checkup";
-import { clientInterviews, publishableProof, roofingProof } from "@/lib/proof";
+import {
+  clientInterviews,
+  publishableProof,
+  roofGiveaway,
+  roofingProof,
+} from "@/lib/proof";
 import { organization, pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site-config";
 import { Interview, Walkthrough } from "./players";
@@ -91,6 +96,56 @@ function Purchase() {
     <div className={s.buy}>
       <Checkout />
     </div>
+  );
+}
+
+function Giveaway() {
+  if (!publishableProof(roofGiveaway)) return null;
+  return (
+    <section
+      id="campaign"
+      className={s.campaign}
+      aria-labelledby="campaign-title"
+    >
+      <div className={s.wrap}>
+        <p className={s.label}>
+          Campaign example · {roofGiveaway.clientDisplayName}
+        </p>
+        <h2 id="campaign-title">
+          What did a free roof <em>actually cost?</em>
+        </h2>
+        <p>
+          When we ran this giveaway on Facebook, the ad bill was only part of
+          the cost. The total also includes the materials and labor to put a new
+          roof on the winner’s home.
+        </p>
+        <dl>
+          <div>
+            <dt>Facebook ad spend</dt>
+            <dd>{dollars(roofGiveaway.adSpend)}</dd>
+          </div>
+          <div>
+            <dt>Total cost including ads and roof</dt>
+            <dd>About {dollars(roofGiveaway.estimatedTotalCost)}</dd>
+          </div>
+          <div>
+            <dt>Collected roofing revenue</dt>
+            <dd>{dollars(roofGiveaway.collectedRevenue)}</dd>
+          </div>
+        </dl>
+        <p>
+          {roofGiveaway.clientDisplayName} collected that revenue from jobs
+          traced to giveaway leads. It’s gross revenue before job costs and
+          overhead.
+        </p>
+        <p className={s.context}>
+          <strong>This was an unusual result for one client.</strong> It isn’t
+          typical or a result you should expect from the {checkupLabel}. Your
+          Checkup includes three campaign ideas tailored to your business.
+          Running a campaign is separate.
+        </p>
+      </div>
+    </section>
   );
 }
 
@@ -263,6 +318,7 @@ export default function RoofingPage() {
             </div>
           </div>
         </section>
+        <Giveaway />
         {interviews.length > 0 && (
           <section id="stories" className={s.stories}>
             <div className={s.wrap}>

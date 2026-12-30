@@ -10,12 +10,14 @@ const source = ts.transpileModule(
     },
   },
 ).outputText;
-const { roofingProof, clientRevenue, publishableProof } = await import(
-  `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
-);
+const { roofingProof, roofGiveaway, clientRevenue, publishableProof } =
+  await import(
+    `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
+  );
 assert.equal(publishableProof(roofingProof), true);
+assert.equal(publishableProof(roofGiveaway), true);
 assert.equal(publishableProof(clientRevenue), true);
-for (const record of [clientRevenue, roofingProof])
+for (const record of [clientRevenue, roofingProof, roofGiveaway])
   for (const verificationStatus of ["pending", "verified"])
     for (const permissionToPublish of [false, true])
       assert.equal(
