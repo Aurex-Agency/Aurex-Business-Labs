@@ -91,6 +91,16 @@
       lock();
       throw Error(action === "login" ? "Check the dashboard password." : "");
     }
+    if (
+      r.status === 413 &&
+      action === "report" &&
+      !data &&
+      val("range") !== "1"
+    ) {
+      $("range").value = "1";
+      await refresh();
+      return null;
+    }
     if (!r.ok)
       throw Error(
         {
@@ -166,9 +176,7 @@
         $("range").value = period.days;
         $("through").value = period.to;
       }
-      if (!data && $("gate").hidden) {
-        $("app").hidden = $("logout").hidden = false;
-      }
+      if (!data && $("gate").hidden) lock();
     }
   }
   function subset() {
