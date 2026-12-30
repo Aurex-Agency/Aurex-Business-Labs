@@ -158,6 +158,25 @@ export default function Page() {
                 submissions. It is held in memory for about a minute and is not
                 saved with your submission or sent to our CRM.
               </p>
+              <h3>Roofing video measurement</h3>
+              <p>
+                On the roofing page, a random ID in this tab connects visits,
+                video starts, seconds played, sections watched, pauses, skips,
+                replays and checkout clicks. A new session starts after 30
+                minutes of inactivity. We include campaign and ad IDs, device
+                type and approximate country and region. We pass the ID to Whop
+                with checkout so we can match a confirmed payment to the visit.
+                Our private AWS report stores no names, contact details or raw
+                IP addresses. Visit and hashed receipt records expire after 90
+                days and automatic deletion may take a few more days.
+              </p>
+              <p>
+                We send video milestones to Meta and Fathom and checkout clicks
+                to Fathom without our session ID. Global Privacy Control or Do
+                Not Track disables this additional session and milestone
+                tracking. We can still count a confirmed order without a session
+                ID.
+              </p>
               <h3>Analytics and advertising measurement</h3>
               <p>
                 We use Fathom Analytics to count visits and page views and see
@@ -312,14 +331,15 @@ export default function Page() {
           body: (
             <>
               <p>
-                The website itself does not set cookies. It uses your
-                browser&rsquo;s local and session storage for campaign details.
-                If you save a Business Checkup draft, this tab also stores the
-                business name, website, service area and priority service until
-                you clear it, submit successfully or close the tab. When
-                analytics, advertising or CRM tracking services are enabled,
-                they set their own cookies and browser storage to measure
-                visits, attribute inquiries and count conversions.
+                The private owner dashboard uses a sign-in cookie. Our public
+                site uses your browser&rsquo;s local and session storage for
+                campaign details and roofing video progress. If you save a
+                Business Checkup draft, this tab also stores the business name,
+                website, service area and priority service until you clear it,
+                submit successfully or close the tab. When analytics,
+                advertising or CRM tracking services are enabled, they set their
+                own cookies and browser storage to measure visits, attribute
+                inquiries and count conversions.
               </p>
               <p>
                 You can block or delete cookies and local storage in your

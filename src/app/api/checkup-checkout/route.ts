@@ -36,6 +36,10 @@ export async function POST(request: Request) {
         z.strictObject({
           consent: z.literal(false),
           page: z.literal(roofingPath),
+          videoSession: z
+            .string()
+            .regex(/^\d{13}\.[a-f0-9-]{36}$/)
+            .optional(),
           campaign,
         }),
         z.strictObject({
@@ -43,6 +47,10 @@ export async function POST(request: Request) {
           email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
           consent: z.literal(true),
           page: z.literal(roofingPath).optional(),
+          videoSession: z
+            .string()
+            .regex(/^\d{13}\.[a-f0-9-]{36}$/)
+            .optional(),
           campaign,
         }),
       ])
@@ -51,6 +59,11 @@ export async function POST(request: Request) {
     const meta = {
       checkup_page: input.data.page ?? audit.path,
       ...campaignTags(input.data.campaign),
+      ...(input.data.page === roofingPath &&
+        input.data.videoSession &&
+        request.headers.get("sec-gpc") !== "1" && {
+          abl_visit: input.data.videoSession,
+        }),
     };
     const phone = input.data.consent ? mobile(input.data.phone) : null;
     if (input.data.consent && !phone) return reject(400);

@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { unwrapWebhook } from "@whop/sdk/helpers";
 import { createHash } from "node:crypto";
 import {
@@ -183,6 +184,26 @@ export async function POST(request: Request) {
     if (deliveries.size >= 5000) return respond(503);
     record = { expires: now + 3600000, pending: deliver(url, order) };
     deliveries.set(order.id, record);
+    const meta = z
+      .object({
+        checkup_page: z.literal(roofingPath),
+        abl_visit: z
+          .string()
+          .regex(/^\d{13}\.[a-f0-9-]{36}$/)
+          .optional(),
+      })
+      .safeParse(order.metadata);
+    if (meta.success && process.env.ABL_VIDEO_ROLE) {
+      const receipt = createHash("sha256").update(order.id).digest("hex");
+      after(async () => {
+        try {
+          const { sale } = await import("@/lib/roofing/db");
+          await sale(receipt, meta.data.abl_visit ?? null);
+        } catch {
+          console.error("Verified roofing payment analytics write failed");
+        }
+      });
+    }
   }
   if (await record.pending) return respond(204);
   if (deliveries.get(order.id) === record) deliveries.delete(order.id);

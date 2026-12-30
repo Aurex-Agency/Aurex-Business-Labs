@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { audit, checkupLabel } from "@/content/audit";
 import { track } from "@/lib/analytics";
+import { checkoutVisit } from "@/lib/roofing/watch";
 import { captureAttribution } from "@/lib/attribution";
 import {
   campaignTags,
@@ -39,7 +40,7 @@ export function Checkout() {
         body: JSON.stringify({
           ...sms,
           consent: !!sms,
-          ...(roofing && { page: roofingPath }),
+          ...(roofing && { page: roofingPath, videoSession: checkoutVisit() }),
           ...(Object.keys(campaign).length && { campaign }),
         }),
       });

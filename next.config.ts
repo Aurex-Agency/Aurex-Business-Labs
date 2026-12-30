@@ -112,6 +112,17 @@ const config: NextConfig = {
         ],
       },
       {
+        source: "/private/roofing",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'",
+          },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
         // A calendar may redirect to the booked page inside its own frame. The
         // page then moves itself to the top window, so allow framing by us.
         source: "/call/booked",

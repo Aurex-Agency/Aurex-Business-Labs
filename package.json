@@ -18,6 +18,9 @@
     "prebuild": "npm run resources:build"
   },
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1199.0",
+    "@aws-sdk/lib-dynamodb": "3.1199.0",
+    "@vercel/oidc-aws-credentials-provider": "4.0.9",
     "@whop/sdk": "^2.8.1",
     "lucide-react": "^1.47.0",
     "motion": "^13.4.0",

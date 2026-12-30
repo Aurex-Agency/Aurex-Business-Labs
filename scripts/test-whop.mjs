@@ -20,7 +20,12 @@ async function load(path, imports = {}) {
   return exports;
 }
 const content = await load("src/content/audit.ts");
+const jobs = [],
+  sales = [];
+process.env.ABL_VIDEO_ROLE = "test";
 const imports = {
+  "next/server": { after: (fn) => jobs.push(fn) },
+  "@/lib/roofing/db": { sale: (...args) => sales.push(args) },
   "@/lib/checkup-attribution": await load("src/lib/checkup-attribution.ts", {
     "@/content/audit": content,
   }),
@@ -195,6 +200,7 @@ globalThis.fetch = async (_, options) => {
   metadata = JSON.parse(options.body).metadata;
   return Response.json({ account_id: account, purchase_url: hosted });
 };
+const videoSession = "1798651200000.aca67161-bc84-4b6c-93d4-463c542c69df";
 const emailOnly = await checkout(
   new Request("https://example.com/api/checkup-checkout", {
     method: "POST",
@@ -205,6 +211,7 @@ const emailOnly = await checkout(
     body: JSON.stringify({
       consent: false,
       page,
+      videoSession,
       campaign: {
         utm_source: "facebook",
         utm_campaign: "Roof repairs",
@@ -219,6 +226,7 @@ const emailOnly = await checkout(
 assert.equal(emailOnly.status, 200);
 assert.deepEqual(metadata, {
   checkup_page: page,
+  abl_visit: videoSession,
   utm_source: "facebook",
   utm_campaign: "Roof repairs",
   fbclid: "Aa_Bb-91",
@@ -242,6 +250,12 @@ const paid = {
 assert.equal(await send(paid), 204);
 assert.equal(await send(paid), 204);
 assert.equal(purchases, 1);
+assert.equal(jobs.length, 1);
+await jobs[0]();
+assert.equal(sales.length, 1);
+assert.match(sales[0][0], /^[a-f0-9]{64}$/);
+assert.equal(sales[0][1], videoSession);
+assert.equal(delivered.abl_visit, undefined);
 assert.equal(delivered.checkoutPage, page);
 assert.equal(delivered.event, "audit_paid");
 assert.equal(delivered.fbclid, "Aa_Bb-91");

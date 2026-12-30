@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { watch } from "@/lib/roofing/watch";
+import { useEffect, useRef, useState } from "react";
 import { Play, X } from "lucide-react";
 import Image from "next/image";
 import { track } from "@/lib/analytics";
@@ -21,6 +22,9 @@ export function Walkthrough() {
   const [started, setStarted] = useState(false);
   const [error, setError] = useState(false);
   const viewed = useRef(false);
+  useEffect(() => {
+    if (ref.current) return watch(ref.current);
+  }, []);
   return (
     <div className={styles.player}>
       <video
