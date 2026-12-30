@@ -13,7 +13,7 @@ export const metadata = pageMeta(
   "/privacy",
 );
 
-const updated = "December 29, 2026";
+const updated = "December 30, 2026";
 
 export default function Page() {
   return (
@@ -159,6 +159,12 @@ export default function Page() {
                 saved with your submission or sent to our CRM.
               </p>
               <h3>Analytics and advertising measurement</h3>
+              <p>
+                We use Fathom Analytics to count visits and page views and see
+                which sites and campaigns bring people here. Fathom measures
+                this traffic without setting tracking cookies. We do not send
+                your form answers or payment details to Fathom.
+              </p>
               <p>
                 When we enable them, the website may use Google Analytics,
                 Google Tag Manager, Google Ads conversion measurement and the

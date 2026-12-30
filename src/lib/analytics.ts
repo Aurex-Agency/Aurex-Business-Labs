@@ -35,6 +35,10 @@ declare global {
     gtag?: (...args: unknown[]) => void;
   }
 }
+const configuredFathomId = process.env.NEXT_PUBLIC_FATHOM_SITE_ID ?? "";
+export const fathomSiteId = /^[A-Z0-9]{8}$/.test(configuredFathomId)
+  ? configuredFathomId
+  : undefined;
 const configuredGa4Id = process.env.NEXT_PUBLIC_GA4_ID ?? "";
 export const ga4Id = /^G-[A-Z0-9]+$/.test(configuredGa4Id)
   ? configuredGa4Id

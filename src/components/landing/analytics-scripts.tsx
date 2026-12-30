@@ -1,6 +1,7 @@
 import Script from "next/script";
 import {
   adsId,
+  fathomSiteId,
   ga4Id,
   ghlTrackingId,
   gtmId,
@@ -14,6 +15,18 @@ export function AnalyticsScripts() {
     .join("");
   return (
     <>
+      {/* Next updates the canonical link after pushState. Use the new URL immediately. */}
+      {fathomSiteId && (
+        <Script
+          id="fathom-analytics"
+          src="https://cdn.usefathom.com/script.js"
+          data-site={fathomSiteId}
+          data-spa="auto"
+          data-canonical="false"
+          defer
+          strategy="afterInteractive"
+        />
+      )}
       {/* autoConfig is off so Meta sends only the events the site chooses,
           never automatic button clicks from applicants who are later
           disqualified. */}

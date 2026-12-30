@@ -25,6 +25,8 @@ export default defineConfig({
           NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_ID: "",
           NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL: "",
           NEXT_PUBLIC_META_PIXEL_ID: "",
+          NEXT_PUBLIC_FATHOM_SITE_ID: "",
+          NEXT_PUBLIC_GHL_TRACKING_ID: "",
           NEXT_PUBLIC_GHL_FORM_EMBED_URL: "",
           NEXT_PUBLIC_GHL_CALENDAR_EMBED_URL: "",
           NEXT_PUBLIC_GHL_AUDIT_URL: "",
