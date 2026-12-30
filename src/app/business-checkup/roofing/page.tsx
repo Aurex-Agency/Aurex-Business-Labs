@@ -33,6 +33,14 @@ export const metadata = {
   twitter: { ...meta.twitter, images: [poster] },
 };
 
+const ownerSituations = [
+  "You’re paying for Google or Facebook ads and can’t tell which ones lead to signed jobs.",
+  "Your agency says things are going well. You’d like a second opinion.",
+  "Your reviews are strong, but the roofer across town keeps getting the first call.",
+  "You’re counting on referrals and storm season to keep your crews busy.",
+  "You’re booking inspections and sending estimates. Too many homeowners go quiet after that.",
+  "You’ve got room for more jobs and want to know where to put your next marketing dollar.",
+];
 const focus = [
   [
     Search,
@@ -138,6 +146,7 @@ export default function RoofingPage() {
             />
           </div>
           <nav aria-label="Checkup sections">
+            <a href="#fit">Who it’s for</a>
             <a href="#inside">What’s included</a>
             {interviews.length > 0 && <a href="#stories">Client stories</a>}
             <a href="#questions">FAQs</a>
@@ -151,23 +160,49 @@ export default function RoofingPage() {
         <section className={s.hero}>
           <div className={s.drawing} aria-hidden="true" />
           <div className={s.wrap}>
-            <p className={s.label}>For roofing companies</p>
+            <p className={s.label}>Attention roofing company owners</p>
+            <p className={s.qualifier}>
+              Running ads? Counting on referrals? Ready to grow but unsure where
+              to start?
+            </p>
             <h1>
               Why do homeowners choose
               <br /> <em>the other roofer?</em>
             </h1>
             <p className={s.intro}>
-              I’ll audit your marketing, branding and sales to show you where
-              you’re losing roofing jobs and what I’d fix first.
+              Before you spend more on marketing, I’ll show you how your roofing
+              company stacks up against local competitors, where you could be
+              losing jobs and what I’d fix first.
             </p>
             {showVideo && <Walkthrough />}
             <div id="order" className={s.order}>
               <Purchase />
               <p>
-                One payment <span>·</span> 5 to 7 days <span>·</span> No call
-                required
+                One payment <span>·</span> 5 to 7 days <span>·</span> No sales
+                call required
               </p>
             </div>
+          </div>
+        </section>
+        <section id="fit" className={s.fit} aria-labelledby="fit-title">
+          <div className={s.wrap}>
+            <div>
+              <p className={s.label}>Is this for me?</p>
+              <h2 id="fit-title">
+                I built this Checkup for <em>roofing owners</em> like you.
+              </h2>
+            </div>
+            <ul>
+              {ownerSituations.map((situation) => (
+                <li key={situation}>
+                  <Check size={21} strokeWidth={2.3} aria-hidden="true" />
+                  {situation}
+                </li>
+              ))}
+            </ul>
+            <p className={s.fitClose}>
+              If any of that sounds familiar, here’s what I’ll check for you.
+            </p>
           </div>
         </section>
         <section id="inside" className={s.paper}>
@@ -257,6 +292,52 @@ export default function RoofingPage() {
             </div>
           </section>
         )}
+        <section className={s.note} aria-labelledby="note-title">
+          <div className={s.wrap}>
+            <div className={s.portrait}>
+              <Image
+                src={site.founderPhoto}
+                alt="Kalob Adair"
+                fill
+                sizes="(max-width: 760px) 89vw, (max-width: 1300px) 34vw, 430px"
+              />
+              <Image
+                src="/brand/bookmark.svg"
+                alt=""
+                width={28}
+                height={101}
+                unoptimized
+              />
+            </div>
+            <div>
+              <p className={s.label}>A note from Kalob</p>
+              <h2 id="note-title">
+                Let me save you <em>{dollars(audit.price)}</em> if this isn’t
+                for you.
+              </h2>
+              <p>
+                If you want a list of leads or a promise of ten new roofs next
+                month, save your money.
+              </p>
+              <p>
+                If you’re ready for an honest look at what other roofers do
+                better and willing to make a few changes, I’ll show you where
+                I’d start. You can take my report straight to your team or your
+                current agency.
+              </p>
+              <p>
+                <strong>
+                  And if you’re already doing something really well, I’ll tell
+                  you that, too.
+                </strong>
+              </p>
+              <p className={s.signature}>
+                {site.founderName}
+                <small>Owner, {site.brandName}</small>
+              </p>
+            </div>
+          </div>
+        </section>
         <section className={s.process}>
           <div className={s.wrap}>
             <div>
@@ -265,9 +346,9 @@ export default function RoofingPage() {
                 One private link. <em>No call required.</em>
               </h2>
               <p>
-                I’m Kalob Adair, owner of Aurex Business Labs. I’ll email you a
-                short intake form after payment. Tell me where you work, which
-                jobs you want and what I have permission to test.
+                I’ll email you a short intake form after payment. Tell me where
+                you work, which jobs you want and what I have permission to
+                test.
               </p>
               <p>
                 In 5 to 7 days, I’ll send one private link. Open it on your own
@@ -314,7 +395,8 @@ export default function RoofingPage() {
         <section className={s.end}>
           <div className={s.wrap}>
             <h2>
-              Find out what to <em>fix first.</em>
+              Before you spend more on marketing,{" "}
+              <em>find out what to fix first.</em>
             </h2>
             <p>
               {dollars(audit.price)} once through Whop. No subscription. No

@@ -7,6 +7,27 @@ test.beforeEach(async ({ page }) => {
   await page.goto(audit.path + "/roofing?utm_source=fixture");
 });
 
+test("owners can check fit and read Kalob’s note without a gate", async ({
+  page,
+}) => {
+  await expect(
+    page.getByText("Attention roofing company owners"),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Who it’s for" }).click();
+  await expect(page).toHaveURL(/utm_source=fixture#fit$/);
+  const fit = page.locator("#fit");
+  await expect(fit.getByRole("listitem")).toHaveCount(6);
+  await expect(fit).toContainText("Google or Facebook ads");
+  await expect(fit).toContainText("referrals and storm season");
+  await expect(page.locator("#note-title")).toContainText("$" + audit.price);
+  await expect(
+    page.getByRole("img", { name: "Kalob Adair", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator('main a[href="' + audit.checkout + '"]'),
+  ).toHaveCount(2);
+});
+
 test("roofing visitors can watch the Checkup and both interviews with captions", async ({
   page,
 }) => {
