@@ -8,9 +8,7 @@ Store approved values in `src/lib/site-config.ts` and the documented environment
 | Canonical domain | https://aurexbusinesslab.com | Project brief | 2026-10-08 |
 | Audience | Established residential contractors across the United States | Project brief | 2026-10-08 |
 | Flagship | Aurex Revenue Capture System | Project brief | 2026-10-08 |
-| Initial price | $17,000 over 120 days | Project brief | 2026-10-08 |
-| Payment schedule | $8,000 implementation; $3,000 on days 31, 61, 91 | Project brief | 2026-10-08 |
-| Renewal | From $3,000 monthly under renewal agreement | Project brief | 2026-10-08 |
+| Public pricing | Only the $299 Business Checkup price is published. | Owner | 2026-12-31 |
 | Legal entity | | | |
 | Founder full name and biography | | | |
 | Founding year | | | |

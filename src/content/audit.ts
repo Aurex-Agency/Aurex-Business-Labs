@@ -19,22 +19,17 @@ export const guarantee = {
 export const engine = {
   name: "Aurex Local Growth Engine",
   path: "/local-growth-engine",
-  setup: 2500,
-  credit: 300,
   creditDays: 30,
-  intro: 1500,
   minimumDays: 90,
-  monthlyLow: 2000,
-  monthlyHigh: 3500,
-  adManagement: 1000,
   description:
     "The Aurex Local Growth Engine connects landing pages, video sales letters, booking, customer and patient follow-up, and win-back campaigns in GoHighLevel.",
 } as const;
 export const dollars = (value: number) => "$" + value.toLocaleString("en-US");
-export const netSetup = engine.setup - engine.credit;
-export const creditTerms = `Move forward with the ${engine.name} within ${engine.creditDays} days and I’ll credit ${dollars(engine.credit)} toward the ${dollars(engine.setup)} Setup. You pay ${dollars(netSetup)} for Setup.`;
-export const rateTerms = `The first ${engine.minimumDays} days cost ${dollars(engine.intro)}/month with a ${engine.minimumDays}-day minimum. From month 4, the rate is ${dollars(engine.monthlyLow)} to ${dollars(engine.monthlyHigh)}/month.`;
-export const adTerms = `Paid ad management is optional and costs an additional ${dollars(engine.adManagement)}/month. It’s outside the core retainer.`;
+export const creditLine = `Take the next step within ${engine.creditDays} days and your ${dollars(audit.price)} is credited 100%.`;
+export const creditTerms = `If you take the next step within ${engine.creditDays} days, we'll credit 100% of your ${checkupLabel} payment toward setup.`;
+export const serviceTerms = `The Growth Engine requires a separate agreement with a one-time setup and a ${engine.minimumDays}-day minimum for monthly service.`;
+export const adTerms =
+  "Paid ad management is optional and outside the core retainer.";
 export const notesDate = "2026-12-28";
 export const notes = [
   {

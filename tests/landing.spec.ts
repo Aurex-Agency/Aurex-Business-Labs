@@ -235,14 +235,11 @@ test("service businesses get the direct checkout, correct setup credit and optio
     await expect(page.locator("main")).toContainText(copy);
   await page.goto("/local-growth-engine");
   for (const copy of [
-    "$2,500",
-    "$300",
-    "$2,200",
-    "$1,500/month",
+    "we'll credit 100% of your $299 Business Checkup payment toward setup.",
     "90-day minimum",
-    "$2,000 to $3,500/month",
     "one roofer per metro",
-    "additional $1,000/month",
+    "Paid ad management is optional and outside the core retainer.",
+    "monthly rate from month 4",
     "win-back campaigns",
     "video sales letters",
     "patient follow-up",
@@ -338,36 +335,9 @@ test("Growth Engine examples switch by keyboard and show the handoff to staff", 
   await expect(page.locator(".gx-stage")).toHaveCount(6);
   await page.locator(".gx-stage summary").first().click();
   await expect(page.locator(".gx-stage details p").first()).toBeVisible();
-  await page.getByRole("link", { name: "View pricing" }).click();
+  await page.getByRole("link", { name: "See setup and service terms" }).click();
   await expect(page.locator("#pricing")).toBeInViewport();
 });
-test("Ad management is separate in the public terms, Checkup and search summaries", async ({
-  request,
-}) => {
-  for (const path of [
-    "/",
-    "/terms",
-    "/business-checkup",
-    "/local-growth-engine",
-    "/llms.txt",
-  ]) {
-    const body = await (await request.get(path)).text();
-    if (path === "/terms") {
-      expect(body).toContain(
-        "Paid ad management is optional and outside the core retainer.",
-      );
-      expect(body).not.toMatch(
-        /\$(?:300|1,?000|1,?500|2,?000|2,?200|2,?500|3,?500)\b/,
-      );
-    } else {
-      expect(body).toContain(
-        "Paid ad management is optional and costs an additional $1,000/month.",
-      );
-    }
-    expect(body).not.toMatch(/standardized paid ads|\$300K\+/i);
-  }
-});
-
 test("sample report navigation, video and private worksheet", async ({
   page,
 }) => {

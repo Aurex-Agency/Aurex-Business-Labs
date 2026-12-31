@@ -10,7 +10,7 @@ import {
   CallSplit,
 } from "@/components/audit/sections";
 import { AuditLink } from "@/components/audit/controls";
-import { audit, checkupLabel, creditTerms } from "@/content/audit";
+import { audit, checkupLabel, creditLine } from "@/content/audit";
 import { organization, pageMeta } from "@/lib/seo";
 export const metadata = pageMeta(
   checkupLabel,
@@ -55,7 +55,7 @@ export default function Page() {
               too.
             </p>
             <SampleLink />
-            <p>{creditTerms}</p>
+            <p>{creditLine}</p>
             <Link className="au-text" href={audit.path + "/intake"}>
               Already paid? Fill out the worksheet <ArrowRight size={16} />
             </Link>

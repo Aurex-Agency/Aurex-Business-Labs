@@ -42,8 +42,8 @@ test("the roofing credit only appears at checkout and setup prices stay off the 
   ]);
   const faq = page.locator("#questions");
   await faq.getByText("How does the setup credit work?").click();
-  await expect(faq.getByText(/credit the full/)).toHaveText(
-    "If you take the next step with the Aurex Local Growth Engine within 30 days, I’ll credit the full $299 you paid for your Checkup toward setup.",
+  await expect(faq.getByText(/credit 100% of your/)).toHaveText(
+    "If you take the next step within 30 days, we'll credit 100% of your $299 Business Checkup payment toward setup.",
   );
   await faq.getByText("What’s the refund policy?").click();
   await expect(faq.getByText(guarantee.page, { exact: true })).toBeVisible();

@@ -144,7 +144,6 @@ export const goodFit = [
   "The team has capacity to fulfill more work",
   "The owner wants measurable calls, appointments, estimates, or consultations",
   "The business is prepared to respond quickly to new leads",
-  "The business can invest at least $3,500 into the system",
 ];
 export const notFit = [
   "The only priority is finding the cheapest website",
@@ -188,6 +187,6 @@ export const faqs = [
   ],
   [
     "How much does it cost?",
-    "Custom Revenue Website System projects start at $3,500. Advanced integrations, e-commerce, custom portals, and application functionality are quoted separately.",
+    "Pricing depends on the project scope. Advanced integrations, e-commerce, custom portals, and application functionality are quoted separately.",
   ],
 ];

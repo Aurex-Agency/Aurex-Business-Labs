@@ -1,4 +1,4 @@
-import { audit, dollars, engine, guarantee } from "@/content/audit";
+import { adTerms, creditTerms, engine, guarantee } from "@/content/audit";
 import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site-config";
@@ -89,10 +89,7 @@ export default function Page() {
               <p id="worth-it-guarantee">{guarantee.terms}</p>
               <p>
                 The Aurex Local Growth Engine requires a separate agreement with
-                a {engine.minimumDays}-day minimum. If you take the next step
-                within {engine.creditDays} days, we’ll credit 100% of your{" "}
-                {dollars(audit.price)} Business Checkup payment toward setup.
-                Paid ad management is optional and outside the core retainer. We
+                a {engine.minimumDays}-day minimum. {creditTerms} {adTerms} We
                 serve one full-time roofing client per metro area.
               </p>
             </>

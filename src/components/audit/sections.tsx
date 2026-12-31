@@ -7,7 +7,7 @@ import {
   notes,
   engine,
   creditTerms,
-  rateTerms,
+  serviceTerms,
   adTerms,
 } from "@/content/audit";
 import {
@@ -123,13 +123,7 @@ export function Questions() {
         " I set up routine confirmations and service updates, then route questions to your team. " +
         adTerms,
     ],
-    [
-      "How does the $300 credit work?",
-      "The Business Checkup costs $299 once. The credit is a fixed $300 toward Aurex Local Growth Engine Setup. " +
-        creditTerms +
-        " " +
-        rateTerms,
-    ],
+    ["How does the setup credit work?", creditTerms + " " + serviceTerms],
   ];
   return (
     <section className="au-wrap au-section au-split">
@@ -260,9 +254,12 @@ export function Pricing() {
       </div>
       <div className="au-order">
         <span className="au-tab" />
-        <h3>Setup and monthly costs</h3>
-        <p>{creditTerms}</p>
-        <p>{rateTerms}</p>
+        <h3>What happens after the Checkup?</h3>
+        <p>
+          If you want help putting the findings to work, I’ll explain what I’d
+          build and share pricing based on what your Checkup uncovers.
+        </p>
+        <p>{serviceTerms}</p>
         <p>
           <strong>{adTerms}</strong>
         </p>

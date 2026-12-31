@@ -15,7 +15,8 @@ import {
   audit,
   checkupLabel,
   dollars,
-  engine,
+  creditLine,
+  creditTerms,
   guarantee,
 } from "@/content/audit";
 import { grades } from "@/content/checkup";
@@ -37,7 +38,6 @@ const description =
 const showVideo = publishableProof(roofingProof);
 const interviews = clientInterviews.filter(publishableProof);
 const walkthrough = "/videos/roofing/checkup-720p.mp4";
-const credit = `Take the next step within ${engine.creditDays} days and your ${dollars(audit.price)} is credited 100%.`;
 const poster = "/videos/roofing/checkup.webp";
 const meta = pageMeta(title, description, path);
 export const metadata = {
@@ -92,10 +92,7 @@ const questions = [
     "Can another roofer in town get a Checkup?",
     "Yes. Any roofing company can buy a Checkup. The one-roofer-per-metro limit applies only to ongoing Growth Engine clients.",
   ],
-  [
-    "How does the setup credit work?",
-    `If you take the next step with the ${engine.name} within ${engine.creditDays} days, I’ll credit the full ${dollars(audit.price)} you paid for your Checkup toward setup.`,
-  ],
+  ["How does the setup credit work?", creditTerms],
   ["What’s the refund policy?", guarantee.page],
 ];
 
@@ -103,7 +100,7 @@ function Purchase({ showTerms = false }: { showTerms?: boolean }) {
   return (
     <div className={s.buy}>
       <Checkout>
-        <small className={s.credit}>{credit}</small>
+        <small className={s.credit}>{creditLine}</small>
         {showTerms && (
           <p>
             One payment <span>·</span> 5 to 7 days <span>·</span> No call needed

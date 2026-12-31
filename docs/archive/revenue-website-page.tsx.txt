@@ -114,8 +114,7 @@ export default function RevenueWebsite() {
                   </TrackedLink>
                 </div>
                 <p className="price-note">
-                  Custom projects start at <strong>$3,500.</strong> Payment
-                  plans are available.
+                  Payment plans are available.
                 </p>
                 <PaybackPromise compact />
               </div>
@@ -427,13 +426,6 @@ export default function RevenueWebsite() {
             </div>
             <div className="price-panel">
               <span className="micro-label">REVENUE WEBSITE SYSTEM</span>
-              <div className="price">
-                <span>Starting at</span>
-                <strong>
-                  $3,500<span>USD</span>
-                </strong>
-                <p>Two payments of $1,750</p>
-              </div>
               <ul>
                 {[
                   "Strategy and conversion messaging",
@@ -544,14 +536,6 @@ export default function RevenueWebsite() {
                   "Booneville",
                   "Corinth",
                 ].map((name) => ({ "@type": "Place", name })),
-                offers: {
-                  "@type": "Offer",
-                  priceSpecification: {
-                    "@type": "PriceSpecification",
-                    minPrice: 3500,
-                    priceCurrency: "USD",
-                  },
-                },
                 url: site.canonical,
               },
             ],

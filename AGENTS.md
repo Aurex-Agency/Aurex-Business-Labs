@@ -26,7 +26,7 @@ This block is written and re-added by `next dev` . verify at `node_modules/next/
 - Keep essential content static and readable. Preserve reduced motion, captions, focus and keyboard support. Retained learning pages use the shared LazyMotion provider. Avoid React ViewTransition due to earlier hydration errors.
 - The /call application uses the trade list in src/lib/funnel.ts.
 - /call redirects to the pay-first Checkup. Preserve /call/booked for existing confirmations. Never require a pre-purchase call. Route legacy /call submissions only to FUNNEL_WEBHOOK_URL. GoHighLevel handles the Meta Schedule event. Preserve booking query cleanup.
-- Gate the verified aggregate and anonymous roofing results separately. Keep their disclaimers and never add them together. Paid ad management costs an extra $1,000/month. Never add identifying details or media. Keep post-core offers out of acquisition pages. See docs/AUDIT.md for scope.
+- Gate the verified aggregate and anonymous roofing results separately. Keep their disclaimers and never add them together. Paid ad management is optional and costs extra outside the core retainer. Keep all service prices except the $299 Checkup out of public content, shared data and docs. Never add identifying details or media. Keep post-core offers out of acquisition pages. See docs/AUDIT.md for scope.
 
 - Maintain WCAG 2.2 AA expectations, keyboard navigation, focus visibility, error associations, and at least 44px practical touch targets.
 

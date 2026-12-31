@@ -25,7 +25,11 @@ Worth-It Guarantee. If you feel your Business Checkup was not worth the $299 you
 
 ## Implementation
 
-The Aurex Local Growth Engine has a $2,500 one-time Setup. The Checkup earns a fixed $300 credit when the client moves forward within 30 days, leaving $2,200 for Setup. The first 90 days cost $1,500/month with a 90-day minimum. Month 4 onward is $2,000 to $3,500/month. Core work connects landing pages, video sales letters, scheduling, service updates, customer and patient follow-up, and win-back campaigns with GoHighLevel. Paid ad management is optional at an additional $1,000/month. Custom on-site video shoots are excluded. One full-time roofer per metro. No Checkup exclusivity.
+If you take the next step within 30 days, we'll credit 100% of your $299 Business Checkup payment toward setup.
+
+The Aurex Local Growth Engine requires a separate agreement with a one-time setup and a 90-day minimum. Share pricing based on the Checkup findings, including setup, the introductory rate for the first 90 days and the ongoing monthly rate from month 4. Keep these amounts and any add-on prices out of public content and metadata.
+
+Core work connects landing pages, video sales letters, scheduling, service updates, customer and patient follow-up, and win-back campaigns with GoHighLevel. Paid ad management is optional and outside the core retainer. Custom on-site video shoots are excluded. One full-time roofer per metro. No Checkup exclusivity.
 
 ## One optional purchase text
 

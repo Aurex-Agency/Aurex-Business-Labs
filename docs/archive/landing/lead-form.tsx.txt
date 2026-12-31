@@ -174,8 +174,6 @@ export function LeadForm() {
             </p>
           </div>
           <p className="review-price">
-            Custom projects start at $3,500.
-            <br />
             Your Website Revenue Review is free.
           </p>
           <PaybackPromise compact />

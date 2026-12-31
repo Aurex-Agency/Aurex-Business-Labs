@@ -6,7 +6,7 @@ import {
   notes,
   adTerms,
   creditTerms,
-  rateTerms,
+  serviceTerms,
 } from "@/content/audit";
 import { site } from "@/lib/site-config";
 export function GET() {
@@ -43,7 +43,7 @@ ${guarantee.name}. ${guarantee.page}
 [Full guarantee terms](${site.url}${guarantee.href})
 
 The Growth Engine handles intake, scheduling, reminders, service updates, feedback and reactivation so staff can focus on customers. Custom on-site video shoots are outside the core scope.
-${creditTerms} ${rateTerms} ${adTerms} Full-time Growth Engine clients have one-roofer-per-metro exclusivity. The Checkup has no exclusivity.
+Pricing is shared after the Checkup based on its findings. ${serviceTerms} ${creditTerms} ${adTerms} Full-time Growth Engine clients have one-roofer-per-metro exclusivity. The Checkup has no exclusivity.
 `,
     { headers: { "Content-Type": "text/plain; charset=utf-8" } },
   );

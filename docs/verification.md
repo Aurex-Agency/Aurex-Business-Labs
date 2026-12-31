@@ -60,7 +60,7 @@ Inspected the actual rendered first viewport, editorial hierarchy, portfolio ima
 
 ## Blue palette and revised offer
 
-The $3,500 starting price, two $1,750 payments, $1,000 payback callouts, and blue palette passed the production build, strict type checking, lint, all 24 browser tests, all three accessibility cases, and the API checks. Fresh screenshots were captured across all eight viewport sizes with no horizontal overflow or browser errors. Desktop and mobile hero screenshots were inspected after the palette and guarantee changes.
+The archived offer, $1,000 payback callouts, and blue palette passed the production build, strict type checking, lint, all 24 browser tests, all three accessibility cases, and the API checks. Fresh screenshots were captured across all eight viewport sizes with no horizontal overflow or browser errors. Desktop and mobile hero screenshots were inspected after the palette and guarantee changes.
 
 The payback retains the existing 21-business-day conditions and covers completing the agreed scope for reasons within Aurex control. The user has now supplied a VSL through Drive. It is integrated as the default hero media with a local MP4, poster, and timed captions. A recording script and setup instructions are in docs/vsl-recording-brief.md.
 

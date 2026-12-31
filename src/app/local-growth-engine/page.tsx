@@ -10,13 +10,7 @@ import {
 import { Shell, Schema } from "@/components/authority/shared";
 import { Close, Proof } from "@/components/audit/sections";
 import { AuditLink } from "@/components/audit/controls";
-import {
-  engine,
-  creditTerms,
-  rateTerms,
-  adTerms,
-  dollars,
-} from "@/content/audit";
+import { engine, creditTerms, serviceTerms, adTerms } from "@/content/audit";
 import { journeys, stages } from "@/content/growth";
 import { organization, pageMeta } from "@/lib/seo";
 
@@ -150,14 +144,16 @@ function Price() {
           {creditTerms}
         </p>
         <p>
-          <strong>First 90 days</strong>
+          <strong>Monthly service</strong>
           <br />
-          {dollars(engine.intro)}/month with a 90-day minimum.
+          {serviceTerms}
         </p>
         <p>
-          <strong>Month 4 onward</strong>
+          <strong>How pricing works</strong>
           <br />
-          {dollars(engine.monthlyLow)} to {dollars(engine.monthlyHigh)}/month.
+          After your Checkup, I’ll explain what I recommend and share the setup
+          cost, the introductory rate for the first 90 days and the monthly rate
+          from month 4.
         </p>
         <p className="gx-extra">
           <strong>Optional paid ads</strong>
@@ -182,7 +178,7 @@ export default function Page() {
             description: [
               engine.description,
               creditTerms,
-              rateTerms,
+              serviceTerms,
               adTerms,
             ].join(" "),
             serviceType: stages.map((s) => s.scope),
@@ -211,7 +207,7 @@ export default function Page() {
                   See what I build <ArrowDown size={18} />
                 </a>
                 <a className="au-text" href="#pricing">
-                  View pricing
+                  See setup and service terms
                 </a>
               </div>
             </div>

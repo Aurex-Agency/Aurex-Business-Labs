@@ -50,6 +50,42 @@ test("the Worth-It Guarantee covers every Checkup checkout and refund FAQ", asyn
   }
 });
 
+test("the full Checkup credit is public without service rates in HTML, schema or search summaries", async ({
+  request,
+}) => {
+  for (const path of [
+    "/",
+    "/about",
+    audit.path,
+    audit.path + "/roofing",
+    "/local-growth-engine",
+    "/terms",
+    "/llms.txt",
+  ]) {
+    const response = await request.get(path);
+    expect(response.ok(), path).toBe(true);
+    const body = (await response.text())
+      .replaceAll("&#x27;", "'")
+      .replaceAll("<!-- -->", "");
+    expect(body, path).toContain(
+      "If you take the next step within 30 days, we'll credit 100% of your $299 Business Checkup payment toward setup.",
+    );
+    expect(body, path).not.toMatch(
+      /\$(?:300|500|1,?000|1,?500|1,?750|2,?000|2,?200|2,?500|3,?500|5,?000|7,?500)\b|standardized paid ads|\$300K\+/i,
+    );
+    expect(body, path).not.toMatch(
+      /"(?:setup|credit|intro|monthlyLow|monthlyHigh|adManagement)"\s*:\s*\d+/,
+    );
+    if (path !== audit.path + "/roofing") {
+      expect(body, path).toContain("90-day minimum");
+      expect(body, path).toContain(
+        "Paid ad management is optional and outside the core retainer.",
+      );
+    }
+    if (path === "/terms") expect(body).toContain("$100");
+  }
+});
+
 test("mobile visitors see the guarantee before the credit or below the About contact link", async ({
   page,
 }) => {
@@ -64,8 +100,10 @@ test("mobile visitors see the guarantee before the credit or below the About con
     const bounds = await promise.boundingBox();
     if (path === audit.path) {
       const credit = await page
-        .getByText(/Move forward with/)
-        .first()
+        .getByText(
+          "Take the next step within 30 days and your $299 is credited 100%.",
+          { exact: true },
+        )
         .boundingBox();
       expect(bounds!.y + bounds!.height).toBeLessThan(credit!.y);
     } else {

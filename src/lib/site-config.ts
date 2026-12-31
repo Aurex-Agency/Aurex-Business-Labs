@@ -73,10 +73,6 @@ export const site = {
       webUrl(process.env.NEXT_PUBLIC_GHL_CALENDAR_EMBED_URL),
     confirmVideo: videoEmbedUrl(process.env.FUNNEL_CONFIRM_VIDEO_URL),
   },
-  // Retained source assets for the archived website offer.
-  vsl: "/videos/aurex-revenue-system.mp4",
-  vslCaptions: "/videos/aurex-revenue-system.en.vtt",
-  vslPoster: "/videos/aurex-revenue-system-poster.webp",
 };
 export const publicRoutes = [
   "/",
