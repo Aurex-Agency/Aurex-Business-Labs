@@ -1,8 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { audit, checkupLabel } from "@/content/audit";
+import { audit, checkupLabel, guarantee } from "@/content/audit";
 import { track } from "@/lib/analytics";
 import { checkoutVisit } from "@/lib/roofing/watch";
 import { captureAttribution } from "@/lib/attribution";
@@ -78,6 +78,18 @@ export function Checkout({ children }: { children?: React.ReactNode }) {
     if (!buyer.reportValidity()) return;
     await openCheckout({ phone: phone.value, email: buyer.value });
   }
+  const details = (
+    <>
+      {children}
+      <Link href={guarantee.href} className="buyer-guarantee">
+        <span>
+          <ShieldCheck size={16} aria-hidden="true" />
+          {guarantee.name}
+        </span>
+        <span>{guarantee.button}</span>
+      </Link>
+    </>
+  );
   const label = (
     <>
       Get my {checkupLabel} <ArrowUpRight size={18} aria-hidden="true" />
@@ -108,7 +120,7 @@ export function Checkout({ children }: { children?: React.ReactNode }) {
           {busy ? "Opening Whop…" : label}
         </a>
       )}
-      {!opted && children}
+      {!opted && details}
       <label className="buyer-opt">
         <input
           type="checkbox"
@@ -164,7 +176,7 @@ export function Checkout({ children }: { children?: React.ReactNode }) {
             {busy ? "Opening Whop…" : "Continue to Whop"}{" "}
             <ArrowUpRight size={16} />
           </button>
-          {children}
+          {details}
         </div>
       )}
     </div>

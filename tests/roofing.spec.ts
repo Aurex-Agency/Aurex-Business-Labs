@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { audit } from "../src/content/audit";
+import { audit, guarantee } from "../src/content/audit";
 import { blockGoogleTracking } from "./analytics-helpers";
 
 const credit =
@@ -45,9 +45,12 @@ test("the roofing credit only appears at checkout and setup prices stay off the 
   await expect(faq.getByText(/credit the full/)).toHaveText(
     "If you take the next step with the Aurex Local Growth Engine within 30 days, I’ll credit the full $299 you paid for your Checkup toward setup.",
   );
-  await expect(faq).toContainText(
-    "There are no refunds once I’ve delivered your Checkup.",
-  );
+  await faq.getByText("What’s the refund policy?").click();
+  await expect(faq.getByText(guarantee.page, { exact: true })).toBeVisible();
+  await expect(page.locator(".buyer-guarantee > span:last-child")).toHaveText([
+    guarantee.button,
+    guarantee.button,
+  ]);
   expect(await page.content()).not.toMatch(/\$(?:2,?[25]00|300)\b/);
   const schema = await page
     .locator('script[type="application/ld+json"]')
@@ -70,12 +73,17 @@ for (const height of [844, 664]) {
       page.getByText(
         "Before you spend more on marketing, I’ll show you how your roofing company stacks up against local competitors, where you could be losing jobs and what I’d fix first.",
       ),
-      page.locator("#order").getByRole("link"),
+      page.locator("#order").getByRole("link", { name: /Get my/ }),
       page.locator("#order").getByText(credit),
       page.locator("#order").getByText(/One payment/),
     ]) {
       await expect(item).toBeVisible();
       await expect(item).toBeInViewport({ ratio: 1 });
+    }
+    if (height === 844) {
+      await expect(page.locator("#order .buyer-guarantee")).toBeInViewport({
+        ratio: 1,
+      });
     }
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
@@ -179,6 +187,10 @@ test("mobile roofing ad keeps one pay-first offer and an optional SMS path", asy
   await checkout.getByRole("checkbox").check();
   await expect(checkout.locator(".buyer-proceed + small")).toHaveText(credit);
   await expect(checkout.getByText(credit)).toHaveCount(1);
+  await expect(checkout.locator(".buyer-sms .buyer-guarantee")).toContainText(
+    guarantee.button,
+  );
+  await expect(checkout.locator(".buyer-guarantee")).toHaveCount(1);
   await expect(
     checkout.getByRole("textbox", { name: /US mobile/ }),
   ).toBeVisible();
@@ -207,7 +219,7 @@ test.describe("without JavaScript", () => {
     await expect(page.locator("main video[controls]").first()).toBeVisible();
     await expect(page.locator(".roof-play")).toBeHidden();
     await expect(page.locator('a[href$=".mp4"]')).toHaveCount(2);
-    await expect(page.locator("#order a")).toHaveAttribute(
+    await expect(page.locator("#order a.au-btn")).toHaveAttribute(
       "href",
       audit.checkout,
     );
@@ -246,7 +258,7 @@ for (const mode of ["direct", "sms", "fallback"]) {
           .getByLabel("Email you’ll use at Whop")
           .fill("buyer@example.com");
         await order.getByRole("button", { name: "Continue to Whop" }).click();
-      } else await order.getByRole("link").click();
+      } else await order.getByRole("link", { name: /Get my/ }).click();
       await expect(page).toHaveURL(/^https:\/\/whop\.com\/checkout\//);
       const url = new URL(page.url());
       expect(Object.fromEntries(url.searchParams)).toEqual({

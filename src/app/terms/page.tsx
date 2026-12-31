@@ -1,4 +1,4 @@
-import { audit, dollars, engine } from "@/content/audit";
+import { audit, dollars, engine, guarantee } from "@/content/audit";
 import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site-config";
@@ -15,7 +15,7 @@ export const metadata = pageMeta(
   "/terms",
 );
 
-const updated = "December 28, 2026";
+const updated = "December 31, 2026";
 const governingLaw = site.legalState
   ? `the State of ${site.legalState}`
   : "the state in which Aurex Business Labs is organized";
@@ -77,7 +77,7 @@ export default function Page() {
               <p>
                 The Business Checkup costs $299 once through Whop. It is open to
                 all service businesses without exclusivity. Complete the intake
-                after payment. No refunds once delivered.
+                after payment.
               </p>
               <p>
                 You must have authority to provide written permission for test
@@ -86,6 +86,7 @@ export default function Page() {
                 and a personal video. The optional complimentary 30-minute call
                 covers findings for 20 minutes and a sales pitch for 10.
               </p>
+              <p id="worth-it-guarantee">{guarantee.terms}</p>
               <p>
                 The Aurex Local Growth Engine requires a separate agreement with
                 a {engine.minimumDays}-day minimum. If you take the next step

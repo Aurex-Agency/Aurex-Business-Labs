@@ -7,6 +7,15 @@ export const audit = {
   checkout: `https://whop.com/checkout/${planId}/`,
 };
 export const checkupLabel = "$" + audit.price + " " + audit.name;
+export const guarantee = {
+  name: "The Worth-It Guarantee",
+  page: "If your Checkup doesn't feel worth $299 to you, tell me within 7 days of getting it and I'll refund the full $299. You don't need a reason, there are no forms, and you keep the report.",
+  button:
+    "Not worth $299 to you? Tell me within 7 days of delivery and you get all $299 back.",
+  terms:
+    "Worth-It Guarantee. If you feel your Business Checkup was not worth the $299 you paid, request a refund within 7 days of delivery by replying to your delivery email. You do not need to give a reason. We will refund the full $299 to your original payment method, and you keep the report and video. One guarantee applies per business. A refund cancels the 30-day credit toward Setup, and once the credit is applied to a Setup purchase, the Checkup is no longer refundable. This guarantee applies only to the Business Checkup, not to Setup or monthly services.",
+  href: "/terms#worth-it-guarantee",
+} as const;
 export const engine = {
   name: "Aurex Local Growth Engine",
   path: "/local-growth-engine",

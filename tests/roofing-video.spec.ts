@@ -65,7 +65,10 @@ test("roofing progress excludes scrubbing and connects only a random ID to check
     id = route.request().postDataJSON().videoSession;
     return route.fulfill({ status: 503 });
   });
-  await page.locator("#order").getByRole("link").click();
+  await page
+    .locator("#order")
+    .getByRole("link", { name: /Get my/ })
+    .click();
   await expect.poll(() => id).toBe(snapshot.id);
   await expect.poll(() => snapshots.some((s) => s.checkout)).toBe(true);
   await expect(page).toHaveURL(/^https:\/\/whop\.com\//);

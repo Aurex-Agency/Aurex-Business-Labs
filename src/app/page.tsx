@@ -63,9 +63,7 @@ export default function Home() {
                 <AuditLink checkout />
                 <SampleLink />
               </div>
-              <small>
-                One-time payment via Whop · No refunds once delivered
-              </small>
+              <small>One-time payment via Whop</small>
             </div>
           </div>
         </section>

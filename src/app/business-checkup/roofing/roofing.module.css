@@ -356,6 +356,14 @@
   min-height: 60px;
   font-size: 17px;
 }
+.buy :global(.buyer-guarantee) {
+  margin: 10px auto 0;
+  text-align: center;
+  justify-items: center;
+}
+.buy :global(.buyer-checkout) > :global(.buyer-guarantee):focus-visible {
+  outline-color: white;
+}
 .buy :global(.buyer-opt) {
   justify-content: center;
   color: #d9e1f3;
@@ -862,7 +870,7 @@
     width: 89%;
   }
   .hero {
-    padding: 21px 0 36px;
+    padding: 15px 0 36px;
   }
   .hero .wrap {
     width: 92%;
@@ -889,7 +897,7 @@
     font-size: clamp(38px, 8vw, 55px);
     line-height: 1.08;
     text-wrap: balance;
-    margin: 12px auto;
+    margin: 10px auto;
   }
   .page h1 br {
     display: none;
@@ -919,7 +927,7 @@
     right: -226px;
   }
   .player {
-    margin: 19px auto;
+    margin: 15px auto;
     border-radius: 10px;
     box-shadow:
       0 16px 32px #040a1477,
@@ -1084,7 +1092,7 @@
     line-height: 1.4;
   }
   .player {
-    width: min(100%, max(310px, 48svh));
+    width: min(100%, max(300px, 46svh));
     margin: 12px auto;
   }
   .buy :global(.au-btn) {

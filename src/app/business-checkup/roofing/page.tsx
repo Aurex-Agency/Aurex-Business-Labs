@@ -11,7 +11,13 @@ import {
 } from "lucide-react";
 import { Brand, Schema } from "@/components/authority/shared";
 import { Checkout } from "@/components/audit/checkout";
-import { audit, checkupLabel, dollars, engine } from "@/content/audit";
+import {
+  audit,
+  checkupLabel,
+  dollars,
+  engine,
+  guarantee,
+} from "@/content/audit";
 import { grades } from "@/content/checkup";
 import {
   clientInterviews,
@@ -90,10 +96,7 @@ const questions = [
     "How does the setup credit work?",
     `If you take the next step with the ${engine.name} within ${engine.creditDays} days, I’ll credit the full ${dollars(audit.price)} you paid for your Checkup toward setup.`,
   ],
-  [
-    "What’s the refund policy?",
-    "There are no refunds once I’ve delivered your Checkup.",
-  ],
+  ["What’s the refund policy?", guarantee.page],
 ];
 
 function Purchase({ showTerms = false }: { showTerms?: boolean }) {
@@ -475,10 +478,7 @@ export default function RoofingPage() {
               Before you spend more on marketing,{" "}
               <em>find out what to fix first.</em>
             </h2>
-            <p>
-              {dollars(audit.price)} once through Whop. No subscription. No
-              refunds once delivered.
-            </p>
+            <p>{dollars(audit.price)} once through Whop. No subscription.</p>
             <Purchase />
           </div>
         </section>

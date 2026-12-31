@@ -79,8 +79,8 @@ export default function Page() {
             </ul>
             <AuditLink checkout />
             <small>
-              Pay first through Whop. No sales call before purchase. No refunds
-              once delivered. No subscription or exclusivity.
+              Pay first through Whop. No sales call before purchase. No
+              subscription or exclusivity.
             </small>
           </aside>
         </section>

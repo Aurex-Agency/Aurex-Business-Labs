@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, FileText } from "lucide-react";
 import {
   audit,
+  guarantee,
   notes,
   engine,
   creditTerms,
@@ -97,8 +98,9 @@ export function Questions() {
     ],
     [
       "When will I get my results?",
-      "In 5 to 7 days I’ll email you one link to your full report and personal video. You’ll get a competitor comparison, written call and text log, seven grades, three campaign ideas and a prioritized plan. No refunds once delivered.",
+      "In 5 to 7 days I’ll email you one link to your full report and personal video. You’ll get a competitor comparison, written call and text log, seven grades, three campaign ideas and a prioritized plan.",
     ],
+    ["What’s the refund policy?", guarantee.page],
     [
       "Do I need to hire you afterward?",
       "No. You can put the plan to work yourself. The complimentary 30-minute call is optional. I’ll spend 20 minutes on your results and the last 10 pitching my package.",
