@@ -17,7 +17,7 @@ function PlayIcon() {
   );
 }
 
-export function Walkthrough() {
+export function Walkthrough({ src }: { src: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
   const [error, setError] = useState(false);
@@ -32,11 +32,13 @@ export function Walkthrough() {
         playsInline
         width={1280}
         height={720}
-        controls
+        controls={started}
+        tabIndex={started ? 0 : -1}
+        aria-hidden={!started}
         preload="none"
         aria-label="Kalob Adair explains the roofing Business Checkup"
         poster={base + "checkup.webp"}
-        src={base + "checkup.mp4"}
+        src={src}
         onPlay={() => {
           setStarted(true);
           if (!viewed.current) {
@@ -45,10 +47,6 @@ export function Walkthrough() {
           }
         }}
         onError={() => setError(true)}
-        onEnded={() => {
-          if (ref.current) ref.current.currentTime = 0;
-          setStarted(false);
-        }}
       >
         <track
           kind="captions"
@@ -58,7 +56,7 @@ export function Walkthrough() {
         />
       </video>
       {error ? (
-        <a className={styles.failure} href={base + "checkup.mp4"}>
+        <a className={styles.failure} href={src}>
           Open Kalob’s video
         </a>
       ) : (
@@ -66,6 +64,21 @@ export function Walkthrough() {
           <>
             <noscript>
               <style>{".roof-play {display:none!important}"}</style>
+              <video
+                controls
+                playsInline
+                preload="none"
+                aria-label="Kalob Adair explains the roofing Business Checkup"
+                poster={base + "checkup.webp"}
+                src={src}
+              >
+                <track
+                  kind="captions"
+                  src={base + "checkup.vtt"}
+                  label="English"
+                  srcLang="en"
+                />
+              </video>
             </noscript>
             <button
               type="button"
@@ -74,10 +87,14 @@ export function Walkthrough() {
               onClick={() => {
                 const movie = ref.current;
                 if (!movie) return;
-                movie
-                  .play()
-                  .then(() => movie.focus({ preventScroll: true }))
-                  .catch(() => setStarted(true));
+                // Keep play() inside the tap so iOS allows inline audio.
+                setStarted(true);
+                movie.play().catch(() => {
+                  // Native controls let the viewer retry if playback is blocked.
+                });
+                requestAnimationFrame(() =>
+                  movie.focus({ preventScroll: true }),
+                );
               }}
             >
               <PlayIcon />

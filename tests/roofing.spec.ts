@@ -2,6 +2,10 @@ import { expect, test } from "@playwright/test";
 import { audit } from "../src/content/audit";
 import { blockGoogleTracking } from "./analytics-helpers";
 
+const credit =
+  "Take the next step within 30 days and your $299 is credited 100%.";
+const videoPath = "/videos/roofing/checkup-720p.mp4";
+
 test.beforeEach(async ({ page }) => {
   await blockGoogleTracking(page);
   await page.goto(audit.path + "/roofing?utm_source=fixture");
@@ -28,28 +32,95 @@ test("owners can check fit and read Kalob’s note without a gate", async ({
   ).toHaveCount(2);
 });
 
-test("the giveaway separates ad spend, total cost and collected revenue from Checkup results", async ({
+test("the roofing credit only appears at checkout and setup prices stay off the page", async ({
+  page,
+}) => {
+  await expect(page.locator("header")).not.toContainText(credit);
+  await expect(page.locator(".buyer-checkout > a + small")).toHaveText([
+    credit,
+    credit,
+  ]);
+  const faq = page.locator("#questions");
+  await faq.getByText("How does the setup credit work?").click();
+  await expect(faq.getByText(/credit the full/)).toHaveText(
+    "If you take the next step with the Aurex Local Growth Engine within 30 days, I’ll credit the full $299 you paid for your Checkup toward setup.",
+  );
+  await expect(faq).toContainText(
+    "There are no refunds once I’ve delivered your Checkup.",
+  );
+  expect(await page.content()).not.toMatch(/\$(?:2,?[25]00|300)\b/);
+  const schema = await page
+    .locator('script[type="application/ld+json"]')
+    .allTextContents();
+  expect(schema.join(" ")).toContain(videoPath);
+  expect(schema.join(" ")).not.toMatch(/\b(?:2500|2200)\b/);
+});
+
+for (const height of [844, 664]) {
+  test(`the full roofing hero offer fits a 390x${height} viewport`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height });
+    await page.evaluate(() => document.fonts.ready);
+    for (const item of [
+      page.getByText("Attention roofing company owners"),
+      page.getByText(
+        "Running ads? Counting on referrals? Ready to grow but unsure where to start?",
+      ),
+      page.getByText(
+        "Before you spend more on marketing, I’ll show you how your roofing company stacks up against local competitors, where you could be losing jobs and what I’d fix first.",
+      ),
+      page.locator("#order").getByRole("link"),
+      page.locator("#order").getByText(credit),
+      page.locator("#order").getByText(/One payment/),
+    ]) {
+      await expect(item).toBeVisible();
+      await expect(item).toBeInViewport({ ratio: 1 });
+    }
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+}
+
+test("the giveaway costs stay separate from system-wide tracked revenue", async ({
   page,
 }) => {
   const campaign = page.locator("#campaign");
   await expect(campaign).toContainText("Shurden’s Roofing");
-  await expect(campaign.locator("dd")).toHaveText([
-    "$250",
-    "About $8,000",
-    "$280,000",
-  ]);
-  await expect(campaign).toContainText("Collected roofing revenue");
-  await expect(campaign).toContainText("jobs traced to giveaway leads");
+  await expect(campaign.locator("dd")).toHaveText(["$250", "About $8,000"]);
+  const system = campaign.getByRole("complementary", {
+    name: "Roofing system results",
+  });
+  await expect(system).toContainText("Tracked revenue");
+  await expect(system).toContainText("$500K+");
+  await expect(system).toContainText(
+    "can’t be attributed to the giveaway alone",
+  );
+  await expect(system).not.toContainText("Shurden");
+  await expect(campaign).not.toContainText("$280,000");
   await expect(campaign).toContainText("unusual result for one client");
   await expect(campaign).toContainText("Running a campaign is separate");
-  await expect(campaign).not.toContainText("$500K");
+  await expect(campaign.locator("dl")).not.toContainText("$500K");
 });
 
 test("roofing visitors can watch the Checkup and both interviews with captions", async ({
   page,
 }) => {
   const vsl = page.locator("main section").first().locator("video");
-  await page.getByRole("button", { name: /Play the Business Checkup/ }).click();
+  const play = page.getByRole("button", { name: /Play the Business Checkup/ });
+  await expect(vsl).toHaveAttribute("src", videoPath);
+  await expect(vsl).toHaveAttribute("poster", "/videos/roofing/checkup.webp");
+  await expect(vsl).toHaveJSProperty("controls", false);
+  await expect(vsl).toHaveCSS("opacity", "0");
+  await expect(play).toHaveCount(1);
+  await play.click();
+  await expect(play).toHaveCount(0);
+  await expect(vsl).toHaveJSProperty("controls", true);
+  await expect(vsl).toHaveJSProperty("playsInline", true);
+  await expect(vsl).toHaveJSProperty("muted", false);
+  await expect(vsl.locator("track")).toHaveAttribute(
+    "src",
+    "/videos/roofing/checkup.vtt",
+  );
   await expect
     .poll(() => vsl.evaluate((v: HTMLVideoElement) => v.currentTime))
     .toBeGreaterThan(0);
@@ -74,6 +145,25 @@ test("roofing visitors can watch the Checkup and both interviews with captions",
   }
 });
 
+test("keyboard playback leaves native controls available for replay", async ({
+  page,
+}) => {
+  const video = page.locator("main video").first();
+  await page
+    .getByRole("button", { name: /Play the Business Checkup/ })
+    .press("Enter");
+  await expect(video).toBeFocused();
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(0);
+  await video.evaluate((v: HTMLVideoElement) => {
+    v.currentTime = v.duration - 0.3;
+  });
+  await expect(video).toHaveJSProperty("ended", true);
+  await expect(video).toHaveJSProperty("controls", true);
+  await expect(page.locator(".roof-play")).toHaveCount(0);
+});
+
 test("mobile roofing ad keeps one pay-first offer and an optional SMS path", async ({
   page,
 }) => {
@@ -87,6 +177,8 @@ test("mobile roofing ad keeps one pay-first offer and an optional SMS path", asy
   await expect(buy).toBeInViewport();
   await expect(buy).toHaveAttribute("href", audit.checkout);
   await checkout.getByRole("checkbox").check();
+  await expect(checkout.locator(".buyer-proceed + small")).toHaveText(credit);
+  await expect(checkout.getByText(credit)).toHaveCount(1);
   await expect(
     checkout.getByRole("textbox", { name: /US mobile/ }),
   ).toBeVisible();
@@ -94,7 +186,13 @@ test("mobile roofing ad keeps one pay-first offer and an optional SMS path", asy
   await expect(buy).toHaveAttribute("href", audit.checkout);
   await expect(page.locator("#inside dl dd")).toHaveCount(7);
   await page.getByText("Do I have to get on a sales call?").click();
-  await expect(page.getByText(/first 20 minutes/)).toBeVisible();
+  const answer = page.getByText(/first 20 minutes/);
+  await expect(answer).toBeVisible();
+  await expect(answer).toContainText("without a sales call");
+  await expect(answer).toContainText("complimentary 30-minute review call");
+  await expect(answer).toContainText(
+    "In the last 10, I’ll offer you my services if we’re a fit.",
+  );
   await page
     .getByRole("link", { name: "Explore the full sample report" })
     .click();

@@ -17,7 +17,7 @@ import {
   mobile,
 } from "@/lib/checkup-text";
 
-export function Checkout() {
+export function Checkout({ children }: { children?: React.ReactNode }) {
   const [opted, setOpted] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -108,6 +108,7 @@ export function Checkout() {
           {busy ? "Opening Whop…" : label}
         </a>
       )}
+      {!opted && children}
       <label className="buyer-opt">
         <input
           type="checkbox"
@@ -163,6 +164,7 @@ export function Checkout() {
             {busy ? "Opening Whop…" : "Continue to Whop"}{" "}
             <ArrowUpRight size={16} />
           </button>
+          {children}
         </div>
       )}
     </div>

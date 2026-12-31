@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { Brand, Schema } from "@/components/authority/shared";
 import { Checkout } from "@/components/audit/checkout";
-import { audit, checkupLabel, creditTerms, dollars } from "@/content/audit";
+import { audit, checkupLabel, dollars, engine } from "@/content/audit";
 import { grades } from "@/content/checkup";
 import {
   clientInterviews,
@@ -30,6 +30,8 @@ const description =
   "Kalob Adair reviews your roofing ads, brand, local competitors and sales process. Get a seven-grade report, three campaign ideas and a video in 5 to 7 days.";
 const showVideo = publishableProof(roofingProof);
 const interviews = clientInterviews.filter(publishableProof);
+const walkthrough = "/videos/roofing/checkup-720p.mp4";
+const credit = `Take the next step within ${engine.creditDays} days and your ${dollars(audit.price)} is credited 100%.`;
 const poster = "/videos/roofing/checkup.webp";
 const meta = pageMeta(title, description, path);
 export const metadata = {
@@ -74,7 +76,7 @@ const questions = [
   ],
   [
     "Do I have to get on a sales call?",
-    "No. You get everything by email first. If you want to talk it through, the optional 30-minute call is complimentary. The first 20 minutes are for findings and questions. In the last 10, I’ll offer you my services if we’re a fit.",
+    "No. You can buy the Checkup and receive your report and video by email without a sales call. Afterward, you can book a complimentary 30-minute review call if you want one. The first 20 minutes are for findings and questions. In the last 10, I’ll offer you my services if we’re a fit.",
   ],
   [
     "Can my team make the fixes?",
@@ -84,17 +86,28 @@ const questions = [
     "Can another roofer in town get a Checkup?",
     "Yes. Any roofing company can buy a Checkup. The one-roofer-per-metro limit applies only to ongoing Growth Engine clients.",
   ],
-  ["How does the setup credit work?", creditTerms],
+  [
+    "How does the setup credit work?",
+    `If you take the next step with the ${engine.name} within ${engine.creditDays} days, I’ll credit the full ${dollars(audit.price)} you paid for your Checkup toward setup.`,
+  ],
   [
     "What’s the refund policy?",
     "There are no refunds once I’ve delivered your Checkup.",
   ],
 ];
 
-function Purchase() {
+function Purchase({ showTerms = false }: { showTerms?: boolean }) {
   return (
     <div className={s.buy}>
-      <Checkout />
+      <Checkout>
+        <small className={s.credit}>{credit}</small>
+        {showTerms && (
+          <p>
+            One payment <span>·</span> 5 to 7 days <span>·</span> No call needed
+            to buy or get your report
+          </p>
+        )}
+      </Checkout>
     </div>
   );
 }
@@ -128,16 +141,21 @@ function Giveaway() {
             <dt>Total cost including ads and roof</dt>
             <dd>About {dollars(roofGiveaway.estimatedTotalCost)}</dd>
           </div>
-          <div>
-            <dt>Collected roofing revenue</dt>
-            <dd>{dollars(roofGiveaway.collectedRevenue)}</dd>
-          </div>
         </dl>
-        <p>
-          {roofGiveaway.clientDisplayName} collected that revenue from jobs
-          traced to giveaway leads. It’s gross revenue before job costs and
-          overhead.
-        </p>
+        {publishableProof(roofingProof) && (
+          <aside className={s.tracked} aria-label="Roofing system results">
+            <div>
+              <p className={s.label}>Tracked revenue</p>
+              <strong>{roofingProof.results[0].label}</strong>
+            </div>
+            <p>
+              We tracked this revenue across the website, CRM and sales process
+              we built for one roofing company. It covers the full system and
+              can’t be attributed to the giveaway alone. It’s gross revenue
+              before job costs and overhead. The amount collected may differ.
+            </p>
+          </aside>
+        )}
         <p className={s.context}>
           <strong>This was an unusual result for one client.</strong> It isn’t
           typical or a result you should expect from the {checkupLabel}. Your
@@ -179,7 +197,7 @@ export default function RoofingPage() {
                   name: "Why do homeowners choose the other roofer?",
                   description,
                   thumbnailUrl: site.url + poster,
-                  contentUrl: site.url + "/videos/roofing/checkup.mp4",
+                  contentUrl: site.url + walkthrough,
                   duration: "PT3M53S",
                   uploadDate: "2026-12-29",
                   publisher: { "@id": organization["@id"] },
@@ -229,13 +247,9 @@ export default function RoofingPage() {
               company stacks up against local competitors, where you could be
               losing jobs and what I’d fix first.
             </p>
-            {showVideo && <Walkthrough />}
+            {showVideo && <Walkthrough src={walkthrough} />}
             <div id="order" className={s.order}>
-              <Purchase />
-              <p>
-                One payment <span>·</span> 5 to 7 days <span>·</span> No sales
-                call required
-              </p>
+              <Purchase showTerms />
             </div>
           </div>
         </section>
@@ -399,7 +413,7 @@ export default function RoofingPage() {
             <div>
               <p className={s.label}>After checkout</p>
               <h2>
-                One private link. <em>No call required.</em>
+                One private link. <em>Optional review call.</em>
               </h2>
               <p>
                 I’ll email you a short intake form after payment. Tell me where
@@ -407,8 +421,15 @@ export default function RoofingPage() {
                 test.
               </p>
               <p>
-                In 5 to 7 days, I’ll send one private link. Open it on your own
-                time and share it with your team. You never have to book a call.
+                In 5 to 7 days, I’ll email you a private link to your full
+                report and video. No sales call is required to buy or receive
+                either.
+              </p>
+              <p>
+                Want to talk it through afterward? The 30-minute review call is
+                optional. We’ll spend 20 minutes on my findings and your
+                questions. In the last 10 minutes, I’ll offer my services if
+                we’re a fit.
               </p>
             </div>
             <ul>
