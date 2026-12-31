@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, FileText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileText, ShieldCheck } from "lucide-react";
 import {
   audit,
   guarantee,
@@ -37,6 +37,18 @@ export function Portrait() {
     </figure>
   );
 }
+export function HeroGuarantee({ short = false }: { short?: boolean }) {
+  return (
+    <Link href={guarantee.href} className="checkup-promise">
+      <span>
+        <ShieldCheck size={18} aria-hidden="true" />
+        {guarantee.name}
+      </span>
+      <span>{short ? guarantee.button : guarantee.page}</span>
+    </Link>
+  );
+}
+
 export function SampleLink() {
   return (
     <Link className="au-text" href={audit.path + "/sample"}>

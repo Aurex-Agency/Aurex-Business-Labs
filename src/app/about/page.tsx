@@ -1,8 +1,7 @@
 import { Shell, Schema } from "@/components/authority/shared";
 import Image from "next/image";
-import { Close, Questions } from "@/components/audit/sections";
+import { Close, HeroGuarantee, Questions } from "@/components/audit/sections";
 import { organization, pageMeta } from "@/lib/seo";
-import { guarantee } from "@/content/audit";
 import { site } from "@/lib/site-config";
 import Link from "next/link";
 export const metadata = pageMeta(
@@ -35,14 +34,10 @@ export default function Page() {
               I own Aurex Business Labs. I’m the person who tests your
               follow-up, records your walkthrough and answers your questions.
             </p>
-            <div className="au-actions">
-              <Link href="/contact" className="au-text">
-                Get in touch with me →
-              </Link>
-              <Link href={guarantee.href} className="au-text">
-                {guarantee.name}
-              </Link>
-            </div>
+            <Link href="/contact" className="au-text">
+              Get in touch with me →
+            </Link>
+            <HeroGuarantee />
           </div>
           <figure className="au-portrait au-golf">
             <Image

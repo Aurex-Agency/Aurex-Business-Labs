@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { audit, guarantee } from "../src/content/audit";
+import { blockGoogleTracking } from "./analytics-helpers";
 
 test("the Worth-It Guarantee covers every Checkup checkout and refund FAQ", async ({
   request,
@@ -31,6 +32,13 @@ test("the Worth-It Guarantee covers every Checkup checkout and refund FAQ", asyn
     expect(body, path).toContain(guarantee.name);
     expect(body, path).toContain(guarantee.page);
     expect(body, path).toContain(guarantee.href);
+    if (path === audit.path || path === "/about") {
+      const hero = body.split("</h1>")[1].split("</section>")[0];
+      expect(hero).toContain(guarantee.name);
+      expect(hero).toContain(
+        path === audit.path ? guarantee.button : guarantee.page,
+      );
+    }
     const checkouts = body.split('class="buyer-checkout"').slice(1);
     expect(checkouts, path).toHaveLength(buttons);
     for (const checkout of checkouts) {
@@ -38,6 +46,33 @@ test("the Worth-It Guarantee covers every Checkup checkout and refund FAQ", asyn
       expect(offer).toContain('href="' + audit.checkout + '"');
       expect(offer).toContain('href="' + guarantee.href + '"');
       expect(offer).toContain(guarantee.button);
+    }
+  }
+});
+
+test("mobile visitors see the guarantee before the credit or below the About contact link", async ({
+  page,
+}) => {
+  await blockGoogleTracking(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of [audit.path, "/about"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const promise = page.locator(".checkup-promise");
+    await expect(promise).toHaveAttribute("href", guarantee.href);
+    await expect(promise).toBeInViewport({ ratio: 1 });
+    const bounds = await promise.boundingBox();
+    if (path === audit.path) {
+      const credit = await page
+        .getByText(/Move forward with/)
+        .first()
+        .boundingBox();
+      expect(bounds!.y + bounds!.height).toBeLessThan(credit!.y);
+    } else {
+      const contact = await page
+        .getByRole("link", { name: /Get in touch with me/ })
+        .boundingBox();
+      expect(bounds!.y).toBeGreaterThan(contact!.y + contact!.height);
     }
   }
 });

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { Shell, Schema } from "@/components/authority/shared";
 import {
+  HeroGuarantee,
   Journey,
   Questions,
   SampleLink,
@@ -44,6 +45,7 @@ export default function Page() {
             <h1>
               Business <em>Checkup</em>
             </h1>
+            <HeroGuarantee short />
             <p>
               Open to <strong>any service business.</strong> I’m Kalob Adair.
               I’ll compare your ads, content and reviews with local competitors

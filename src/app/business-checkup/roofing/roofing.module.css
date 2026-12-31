@@ -848,7 +848,7 @@
     display: none;
   }
   .header .wrap {
-    height: 62px;
+    height: 56px;
   }
   .logo {
     gap: 10px;
@@ -870,7 +870,7 @@
     width: 89%;
   }
   .hero {
-    padding: 15px 0 36px;
+    padding: 12px 0 36px;
   }
   .hero .wrap {
     width: 92%;
@@ -927,7 +927,7 @@
     right: -226px;
   }
   .player {
-    margin: 15px auto;
+    margin: 13px auto;
     border-radius: 10px;
     box-shadow:
       0 16px 32px #040a1477,
@@ -959,6 +959,11 @@
   }
   .order p {
     font-size: 13px;
+    margin-top: 10px;
+  }
+  .order :global(.buyer-checkout) > :global(.buyer-guarantee) {
+    border-top: 1px solid #cbdcff45;
+    padding-top: 8px;
   }
   .order p span {
     padding-inline: 2px;
