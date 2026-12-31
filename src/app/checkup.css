@@ -1561,3 +1561,12 @@ ul.r-lines {
     height: 20pt;
   }
 }
+
+.buyer-checkout .buyer-credit {
+  display: block;
+  max-width: 355px;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: normal;
+}

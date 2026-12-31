@@ -146,7 +146,11 @@ globalThis.fetch = async (url, options) => {
     "https://aurexbusinesslab.com/business-checkup/intake",
   );
   metadata = session.metadata;
-  return Response.json({ account_id: account, purchase_url: hosted });
+  return Response.json({
+    account_id: account,
+    id: "ch_fixture",
+    purchase_url: hosted,
+  });
 };
 function optIn(change = {}) {
   return checkout(
@@ -169,7 +173,10 @@ assert.equal((await optIn({ consent: false })).status, 400);
 assert.equal((await optIn({ phone: "911" })).status, 400);
 assert.equal((await optIn({ variant_id: "plan_bad" })).status, 400);
 assert.equal(metadata, undefined);
-assert.deepEqual(await (await optIn()).json(), { url: hosted });
+assert.deepEqual(await (await optIn()).json(), {
+  url: hosted,
+  id: "ch_fixture",
+});
 let delivered;
 globalThis.fetch = async (url, options) => {
   delivered = JSON.parse(options.body);
@@ -198,7 +205,11 @@ console.log("Opt-in checkout and consent isolation passed.");
 const page = "/business-checkup/roofing";
 globalThis.fetch = async (_, options) => {
   metadata = JSON.parse(options.body).metadata;
-  return Response.json({ account_id: account, purchase_url: hosted });
+  return Response.json({
+    account_id: account,
+    id: "ch_fixture",
+    purchase_url: hosted,
+  });
 };
 const videoSession = "1798651200000.aca67161-bc84-4b6c-93d4-463c542c69df";
 const emailOnly = await checkout(
@@ -224,6 +235,7 @@ const emailOnly = await checkout(
   }),
 );
 assert.equal(emailOnly.status, 200);
+assert.deepEqual(await emailOnly.json(), { url: hosted, id: "ch_fixture" });
 assert.deepEqual(metadata, {
   checkup_page: page,
   abl_visit: videoSession,
@@ -265,4 +277,164 @@ assert.equal(delivered.amount, 299);
 assert.equal(delivered.currency, "USD");
 console.log(
   "Signed roofing payment, campaign attribution and email-only checkout passed.",
+);
+
+// Simulate a fresh thank-you bundle on every visit with persistent browser storage.
+process.env.NEXT_PUBLIC_META_PIXEL_ID = "123456789";
+const events = [];
+globalThis.window = {
+  location: { origin: "https://preview.example.com" },
+  fbq: (...args) => events.push(args),
+};
+function browserStorage() {
+  const entries = new Map();
+  return {
+    setItem: (k, v) => entries.set(k, v),
+    getItem: (k) => entries.get(k) ?? null,
+    removeItem: (k) => entries.delete(k),
+  };
+}
+globalThis.sessionStorage = browserStorage();
+globalThis.localStorage = browserStorage();
+const analytics = await load("src/lib/analytics.ts");
+const loadReturn = () =>
+  load("src/lib/checkup-return.ts", {
+    "@/content/audit": content,
+    "@/lib/analytics": analytics,
+  });
+delete process.env.NEXT_PUBLIC_CHECKUP_TEST_PLAN;
+delete process.env.NEXT_PUBLIC_WHOP_EMBED_PURCHASE_SOURCE;
+const owned = await loadReturn();
+const success = new URLSearchParams("status=succeeded&payment=pay_example");
+owned.measureReturn(success);
+assert.equal(owned.checkoutReturnUrl().search, "");
+assert.deepEqual(events, []);
+process.env.NEXT_PUBLIC_WHOP_EMBED_PURCHASE_SOURCE = "site";
+const site = await loadReturn();
+const query = site.checkoutReturnUrl().searchParams;
+query.set("payment", "pay_example");
+site.measureReturn(success);
+for (const status of ["failed", "canceled", "processing", "", "success"]) {
+  query.set("status", status);
+  site.measureReturn(query);
+}
+query.set("status", "succeeded");
+query.set("payment", "sint_setup");
+site.measureReturn(query);
+query.set("payment", "pay_example");
+assert.deepEqual(events, []);
+site.measureReturn(query);
+(await loadReturn()).measureReturn(query);
+const restored = site.checkoutReturnUrl().searchParams;
+restored.set("payment", "pay_example");
+restored.set("status", "succeeded");
+(await loadReturn()).measureReturn(restored);
+assert.deepEqual(events, [
+  [
+    "track",
+    "Purchase",
+    { value: 299, currency: "USD" },
+    { eventID: "pay_example" },
+  ],
+]);
+process.env.NEXT_PUBLIC_CHECKUP_TEST_PLAN = "plan_test";
+const sandbox = await loadReturn();
+assert.equal(
+  sandbox.hostedCheckout,
+  "https://sandbox.whop.com/checkout/plan_test/",
+);
+restored.set("payment", "pay_sandbox");
+sandbox.measureReturn(restored);
+assert.equal(events.length, 1);
+console.log(
+  "Whop default, site Purchase guard across reloads and restores, and sandbox isolation passed.",
+);
+
+// Exercise the real npm loader with a simulated hosted runtime. No network or cards.
+globalThis.document = { querySelector: () => null };
+let environment, options, mounted, destroyed;
+const redirects = [];
+window.location.replace = (url) => redirects.push(new URL(url));
+window.WhopElements = (config) => {
+  environment = config.environment;
+  return {
+    checkout: {
+      create(input) {
+        options = input;
+        return {
+          create(name, callbacks) {
+            assert.equal(name, "checkout");
+            return {
+              mount() {
+                callbacks.onReady();
+              },
+            };
+          },
+          destroy() {
+            destroyed = true;
+          },
+        };
+      },
+    },
+  };
+};
+for (const mode of [owned, site, sandbox]) {
+  const { mountCheckout } = await load(
+    "src/components/audit/whop-elements.ts",
+    {
+      ...imports,
+      "@/lib/checkup-return": mode,
+    },
+  );
+  const controller = new AbortController();
+  mounted = destroyed = false;
+  await mountCheckout(
+    {},
+    {
+      id: "ch_fixture",
+      url: hosted,
+      roofing: true,
+      campaign: { utm_source: "facebook" },
+    },
+    {
+      onReady() {
+        mounted = true;
+      },
+      onError: assert.fail,
+    },
+    controller.signal,
+  );
+  assert.equal(mounted, true);
+  assert.equal(options.metadata, undefined);
+  if (mode === sandbox) {
+    assert.equal(environment, "sandbox");
+    assert.equal(options.plan, "plan_test");
+    assert.equal(options.checkoutConfiguration, undefined);
+    assert.equal(options.attribution, undefined);
+    assert.equal((await optIn()).status, 503);
+  } else {
+    assert.equal(environment, "production");
+    assert.equal(options.checkoutConfiguration, "ch_fixture");
+    assert.equal(options.attribution.utmSource, "facebook");
+    assert.equal(options.attribution.source, "roofing");
+  }
+  const before = redirects.length;
+  options.onComplete({ result: "setup", setupIntentId: "sint_example" });
+  assert.equal(redirects.length, before);
+  for (let i = 0; i < 2; i++)
+    options.onComplete({ result: "payment", paymentId: "pay_flow" });
+  assert.equal(redirects.length, before + 1);
+  const redirect = redirects.at(-1);
+  assert.equal(redirect.origin, window.location.origin);
+  assert.equal(redirect.pathname, "/checkup/thank-you");
+  assert.equal(mode.returnState(redirect.searchParams), "succeeded");
+  mode.measureReturn(redirect.searchParams);
+  mode.measureReturn(redirect.searchParams);
+  controller.abort();
+  assert.equal(destroyed, true);
+}
+assert.equal(events.length, 2);
+assert.equal(events[1][3].eventID, "pay_flow");
+console.log(
+  "Whop loader, configuration ID, sandbox plan, completion and cleanup passed.",
 );

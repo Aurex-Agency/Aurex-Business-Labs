@@ -248,7 +248,10 @@ for (const mode of ["direct", "sms", "fallback"]) {
         return mode === "fallback"
           ? route.fulfill({ status: 503, body: "" })
           : route.fulfill({
-              json: { url: audit.checkout + "?session=fixture" },
+              json: {
+                id: "ch_fixture",
+                url: audit.checkout + "?session=fixture",
+              },
             });
       });
       if (mode === "sms") {
@@ -259,6 +262,10 @@ for (const mode of ["direct", "sms", "fallback"]) {
           .fill("buyer@example.com");
         await order.getByRole("button", { name: "Continue to Whop" }).click();
       } else await order.getByRole("link", { name: /Get my/ }).click();
+      const modal = page.getByRole("dialog");
+      await expect(modal).toContainText(guarantee.button);
+      await expect(modal).toContainText(credit);
+      await modal.getByRole("link", { name: /Prefer to pay/ }).click();
       await expect(page).toHaveURL(/^https:\/\/whop\.com\/checkout\//);
       const url = new URL(page.url());
       expect(Object.fromEntries(url.searchParams)).toEqual({

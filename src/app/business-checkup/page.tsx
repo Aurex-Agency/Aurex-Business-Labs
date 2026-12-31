@@ -60,7 +60,7 @@ export default function Page() {
               Already paid? Fill out the worksheet <ArrowRight size={16} />
             </Link>
           </div>
-          <aside className="au-order">
+          <aside id="order" className="au-order">
             <span className="au-tab" />
             <h2>${audit.price}</h2>
             <strong>One time · Delivery in 5 to 7 days</strong>

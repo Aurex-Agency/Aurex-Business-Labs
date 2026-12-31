@@ -1,0 +1,31 @@
+.checkup-return.au-wrap {
+  max-width: 720px;
+  padding-block: clamp(55px, 9vw, 120px);
+  line-height: 1.6;
+  font-size: 18px;
+}
+.checkup-return h1 {
+  font-family: Bodoni, serif;
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  margin-block: 16px 28px;
+}
+.checkup-return .au-btn {
+  margin-block: 24px;
+}
+.checkup-return aside {
+  background: #edf2ff;
+  margin-top: 28px;
+  padding: 20px;
+  border-left: 4px solid var(--blue);
+  font-size: 16px;
+}
+.checkup-return aside a {
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

@@ -197,10 +197,13 @@ export default function Page() {
                 these events. Services we have not configured do not load.
               </p>
               <p>
-                Whop also uses our Meta Pixel to measure checkout starts and
-                purchases. Meta can match checkout activity to your ad click. We
-                use the payment confirmation from Whop to start your Checkup.
-                Opening the intake form does not confirm a payment.
+                On our site and at Whop, the Meta Pixel may measure checkout
+                starts and purchases. If we report a purchase from this site, we
+                use a temporary checkout reference in this tab and store the
+                Whop payment ID in your browser to avoid reporting it twice.
+                Meta can match checkout activity to your ad click. We use the
+                payment confirmation from Whop to start your Checkup. Opening
+                the intake form does not confirm a payment.
               </p>
               <h3>CRM visit and attribution tracking</h3>
               <p>

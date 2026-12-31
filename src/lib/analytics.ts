@@ -100,20 +100,20 @@ export function confirmedConversion(receipt: string) {
     });
 }
 
-// Whop owns InitiateCheckout and Purchase. The site never infers payment
-// from a visit, click, redirect or form submission. The pixel loads after
-// hydration, so wait briefly for it rather than drop an event fired on load.
-// The event ID lets Meta deduplicate the matching server (CAPI) event.
+// Wait for the pixel before claiming a payment ID. A blocked pixel must not
+// leave a false "sent" marker in browser storage.
 export function metaStandard(
-  event: "Lead" | "ViewContent",
+  event: "Lead" | "ViewContent" | "InitiateCheckout" | "Purchase",
   eventID?: string,
   params: Record<string, string | number | string[]> = {},
+  claim?: () => boolean,
 ) {
   if (typeof window === "undefined" || !metaPixelId) return;
-  const send = () =>
-    eventID
-      ? window.fbq?.("track", event, params, { eventID })
-      : window.fbq?.("track", event, params);
+  const send = () => {
+    if (!window.fbq || (claim && !claim())) return;
+    if (eventID) window.fbq("track", event, params, { eventID });
+    else window.fbq("track", event, params);
+  };
   if (window.fbq) return send();
   let tries = 0;
   const timer = window.setInterval(() => {

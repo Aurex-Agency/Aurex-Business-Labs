@@ -71,8 +71,11 @@ test("roofing progress excludes scrubbing and connects only a random ID to check
     .click();
   await expect.poll(() => id).toBe(snapshot.id);
   await expect.poll(() => snapshots.some((s) => s.checkout)).toBe(true);
-  await expect(page).toHaveURL(/^https:\/\/whop\.com\//);
-  expect(page.url()).not.toContain(snapshot.id);
+  const fallback = page
+    .getByRole("dialog")
+    .getByRole("link", { name: /Prefer to pay/ });
+  await expect(fallback).toHaveAttribute("href", /^https:\/\/whop\.com\//);
+  expect(await fallback.getAttribute("href")).not.toContain(snapshot.id);
 });
 
 test("GPC suppresses roofing session telemetry", async ({ page }) => {

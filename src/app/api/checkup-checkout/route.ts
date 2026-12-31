@@ -12,6 +12,7 @@ const reject = (status: number) => new Response(null, { status });
 const attempts = new Map<string, { count: number; expires: number }>();
 
 export async function POST(request: Request) {
+  if (process.env.NEXT_PUBLIC_CHECKUP_TEST_PLAN) return reject(503);
   const key = process.env.WHOP_CHECKOUT_KEY,
     account = process.env.WHOP_ACCOUNT_ID;
   if (!key || !account) return reject(503);
@@ -113,7 +114,13 @@ export async function POST(request: Request) {
     )
       return reject(502);
     return Response.json(
-      { url: session.purchase_url },
+      {
+        url: session.purchase_url,
+        id:
+          typeof session.id === "string" && /^ch_[a-zA-Z0-9]+$/.test(session.id)
+            ? session.id
+            : undefined,
+      },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

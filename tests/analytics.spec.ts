@@ -76,10 +76,8 @@ test("opening checkout only measures intent", async ({ page }) => {
   const checkout = page
     .getByRole("link", { name: "Get my $299 Business Checkup" })
     .first();
-  await checkout.evaluate((el) =>
-    el.addEventListener("click", (e) => e.preventDefault()),
-  );
   await checkout.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
   await expect
     .poll(
       async () =>
@@ -151,7 +149,7 @@ test("intake requires permission, preserves details on failure and cannot record
     /purchase|audit_paid|conversion|contact_submit|alex@example/,
   );
 });
-test("checkout stays direct unless the buyer requests one confirmation text", async ({
+test("a failed text opt-in never silently opens an email-only checkout", async ({
   page,
 }) => {
   await page.goto("/business-checkup");

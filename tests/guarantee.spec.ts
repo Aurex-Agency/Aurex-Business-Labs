@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { audit, guarantee } from "../src/content/audit";
+import { audit, creditLine, guarantee } from "../src/content/audit";
 import { blockGoogleTracking } from "./analytics-helpers";
 
 test("the Worth-It Guarantee covers every Checkup checkout and refund FAQ", async ({
@@ -45,6 +45,7 @@ test("the Worth-It Guarantee covers every Checkup checkout and refund FAQ", asyn
       const offer = checkout.split('class="buyer-opt"')[0];
       expect(offer).toContain('href="' + audit.checkout + '"');
       expect(offer).toContain('href="' + guarantee.href + '"');
+      expect(offer).toContain(creditLine);
       expect(offer).toContain(guarantee.button);
     }
   }
@@ -100,10 +101,8 @@ test("mobile visitors see the guarantee before the credit or below the About con
     const bounds = await promise.boundingBox();
     if (path === audit.path) {
       const credit = await page
-        .getByText(
-          "Take the next step within 30 days and your $299 is credited 100%.",
-          { exact: true },
-        )
+        .getByText(creditLine, { exact: true })
+        .first()
         .boundingBox();
       expect(bounds!.y + bounds!.height).toBeLessThan(credit!.y);
     } else {
