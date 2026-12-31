@@ -352,9 +352,18 @@ test("Ad management is separate in the public terms, Checkup and search summarie
     "/llms.txt",
   ]) {
     const body = await (await request.get(path)).text();
-    expect(body).toContain(
-      "Paid ad management is optional and costs an additional $1,000/month.",
-    );
+    if (path === "/terms") {
+      expect(body).toContain(
+        "Paid ad management is optional and outside the core retainer.",
+      );
+      expect(body).not.toMatch(
+        /\$(?:300|1,?000|1,?500|2,?000|2,?200|2,?500|3,?500)\b/,
+      );
+    } else {
+      expect(body).toContain(
+        "Paid ad management is optional and costs an additional $1,000/month.",
+      );
+    }
     expect(body).not.toMatch(/standardized paid ads|\$300K\+/i);
   }
 });

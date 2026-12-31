@@ -1,4 +1,4 @@
-import { adTerms, creditTerms, rateTerms } from "@/content/audit";
+import { audit, dollars, engine } from "@/content/audit";
 import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site-config";
@@ -87,9 +87,12 @@ export default function Page() {
                 covers findings for 20 minutes and a sales pitch for 10.
               </p>
               <p>
-                The Aurex Local Growth Engine requires a separate agreement.{" "}
-                {creditTerms} {rateTerms} {adTerms} We serve one full-time
-                roofing client per metro area.
+                The Aurex Local Growth Engine requires a separate agreement with
+                a {engine.minimumDays}-day minimum. If you take the next step
+                within {engine.creditDays} days, we’ll credit 100% of your{" "}
+                {dollars(audit.price)} Business Checkup payment toward setup.
+                Paid ad management is optional and outside the core retainer. We
+                serve one full-time roofing client per metro area.
               </p>
             </>
           ),
